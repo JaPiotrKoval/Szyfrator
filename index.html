@@ -12,105 +12,210 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+[hidden]{display:none!important}
 main{max-width:720px;margin:0 auto;padding:28px 16px 48px}
-h1{margin:0 0 4px;font-size:1.6rem}
-.sub{margin:0 0 24px;color:var(--muted);font-size:.95rem}
+h1{margin:0 0 4px;font-size:1.7rem}h2{margin:0 0 4px;font-size:1.4rem}
+.sub{margin:0 0 22px;color:var(--muted);font-size:.95rem}
+.grid{display:grid;gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1.1rem;margin-bottom:4px}
+.card span{color:var(--muted);font-size:.92rem}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);text-decoration:none;font-size:.95rem}
 .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 label{font-weight:600;font-size:.95rem}
-textarea,input[type=password],input[type=text]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font:inherit;font-size:1rem}
-textarea{min-height:110px;resize:vertical}
-#cipher{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;word-break:break-all}
-textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:0}
-button{background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+textarea,input[type=password],input[type=text],select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font:inherit;font-size:1rem}
+textarea{min-height:100px;resize:vertical}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;word-break:break-all}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent)}
+button{background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
 button:hover{border-color:var(--accent)}
+button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .opt{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:center}
-#status{min-height:1.5em;font-size:.9rem;color:var(--muted)}
-#status.ok{color:var(--ok)}#status.err{color:var(--err)}
-.hint{font-size:.85rem;color:var(--muted);margin-top:18px}
+.st{min-height:1.5em;font-size:.9rem;color:var(--muted)}
+.st.ok{color:var(--ok)}.st.err{color:var(--err)}
+.hint{font-size:.85rem;color:var(--muted);margin-top:16px}
 </style>
 </head>
 <body>
 <main>
-<h1>🔐 Szyfrator</h1>
-<p class="sub">Wpisz klucz i tekst, a po prawej stronie dostaniesz szyfrogram. Możesz też zrobić odwrotnie: klucz i szyfrogram dają tekst jawny.</p>
 
-<div class="box">
-  <div class="row"><label for="key">1. Klucz</label>
-  <span class="opt"><input type="checkbox" id="show"><label for="show" style="font-weight:400">pokaż</label></span></div>
-  <input type="password" id="key" autocomplete="off" placeholder="Twoje hasło / klucz">
-</div>
+<section id="v-menu">
+  <h1>🔐 Szyfrator</h1>
+  <p class="sub">Wybierz rodzaj narzędzia. Wszystko działa w Twojej przeglądarce i nic nie jest nigdzie wysyłane.</p>
+  <div class="grid">
+    <a class="card" href="#symetryczne"><b>🔑 Szyfrowanie symetryczne</b><span>Jeden klucz do szyfrowania i odszyfrowania (AES-256).</span></a>
+    <a class="card" href="#asymetryczne"><b>🗝️ Szyfrowanie asymetryczne</b><span>Para kluczy: publiczny szyfruje, prywatny odszyfrowuje (RSA).</span></a>
+    <a class="card" href="#haszowanie"><b>#️⃣ Funkcje haszujące</b><span>Skrót z tekstu: SHA-1, SHA-256, SHA-384, SHA-512.</span></a>
+  </div>
+</section>
 
-<div class="box">
-  <div class="row"><label for="plain">2. Tekst jawny</label><button id="cp1" type="button">Kopiuj</button></div>
-  <textarea id="plain" placeholder="Wpisz tu to, co chcesz zaszyfrować…"></textarea>
-</div>
+<section id="v-symetryczne" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔑 Szyfrowanie symetryczne</h2>
+  <p class="sub">Wpisz klucz i tekst jawny, a dostaniesz szyfrogram. Albo klucz i szyfrogram, a dostaniesz tekst.</p>
+  <div class="box">
+    <div class="row"><label for="s-key">1. Klucz</label><span class="opt"><input type="checkbox" id="s-show"><label for="s-show" style="font-weight:400">pokaż</label></span></div>
+    <input type="password" id="s-key" autocomplete="off" placeholder="Twoje hasło / klucz">
+  </div>
+  <div class="box">
+    <div class="row"><label for="s-plain">2. Tekst jawny</label><button type="button" data-copy="s-plain">Kopiuj</button></div>
+    <textarea id="s-plain" placeholder="Wpisz tu to, co chcesz zaszyfrować…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="s-cipher">3. Szyfrogram</label><button type="button" data-copy="s-cipher">Kopiuj</button></div>
+    <textarea id="s-cipher" class="mono" placeholder="Tu pojawi się szyfrogram. Możesz też wkleić własny, żeby go odszyfrować."></textarea>
+  </div>
+  <div class="st" id="s-st"></div>
+  <p class="hint">AES-256-GCM, klucz z hasła przez PBKDF2. Każde szyfrowanie używa nowej losowej soli, więc ten sam tekst da za każdym razem inny szyfrogram.</p>
+</section>
 
-<div class="box">
-  <div class="row"><label for="cipher">3. Szyfrogram</label><button id="cp2" type="button">Kopiuj</button></div>
-  <textarea id="cipher" placeholder="Tu pojawi się zaszyfrowany tekst. Możesz też wkleić własny, żeby go odszyfrować."></textarea>
-</div>
+<section id="v-asymetryczne" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🗝️ Szyfrowanie asymetryczne</h2>
+  <p class="sub">Wygeneruj parę kluczy. Kluczem publicznym każdy może zaszyfrować wiadomość dla Ciebie, ale odszyfruje ją tylko klucz prywatny.</p>
+  <div class="btns"><button class="main" id="a-gen" type="button">Generuj parę kluczy</button></div>
+  <div class="box">
+    <div class="row"><label for="a-pub">Klucz publiczny (do szyfrowania)</label><button type="button" data-copy="a-pub">Kopiuj</button></div>
+    <textarea id="a-pub" class="mono" placeholder="Wygeneruj lub wklej klucz publiczny"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="a-priv">Klucz prywatny (do odszyfrowania, trzymaj w tajemnicy)</label><button type="button" data-copy="a-priv">Kopiuj</button></div>
+    <textarea id="a-priv" class="mono" placeholder="Wygeneruj lub wklej klucz prywatny"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="a-plain">Tekst jawny</label><button type="button" data-copy="a-plain">Kopiuj</button></div>
+    <textarea id="a-plain" placeholder="Wpisz wiadomość (maks. ok. 190 znaków bez polskich liter)"></textarea>
+  </div>
+  <div class="btns">
+    <button class="main" id="a-enc" type="button">Zaszyfruj kluczem publicznym ↓</button>
+    <button class="main" id="a-dec" type="button">↑ Odszyfruj kluczem prywatnym</button>
+  </div>
+  <div class="box">
+    <div class="row"><label for="a-cipher">Szyfrogram</label><button type="button" data-copy="a-cipher">Kopiuj</button></div>
+    <textarea id="a-cipher" class="mono" placeholder="Tu pojawi się szyfrogram lub wklej własny"></textarea>
+  </div>
+  <div class="st" id="a-st"></div>
+  <p class="hint">RSA-OAEP 2048 bit, SHA-256. RSA nadaje się do krótkich wiadomości. Przy dłuższych tekstach używa się go do przekazania klucza, a sam tekst szyfruje się symetrycznie.</p>
+</section>
 
-<div id="status"></div>
-<p class="hint">Szyfrowanie: AES-256-GCM, klucz wyliczany z hasła przez PBKDF2. Przy każdym szyfrowaniu losowana jest nowa sól, więc ten sam tekst z tym samym kluczem da za każdym razem inny szyfrogram. Odszyfruje się poprawnie tylko z właściwym kluczem. Wszystko dzieje się w Twojej przeglądarce i nic nie jest nigdzie wysyłane.</p>
+<section id="v-haszowanie" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>#️⃣ Funkcje haszujące</h2>
+  <p class="sub">Hasz to skrót z tekstu. Ten sam tekst zawsze daje ten sam skrót, ale nie da się go odwrócić do tekstu.</p>
+  <div class="box">
+    <div class="row"><label for="h-algo">Algorytm</label></div>
+    <select id="h-algo"><option>SHA-256</option><option>SHA-1</option><option>SHA-384</option><option>SHA-512</option></select>
+  </div>
+  <div class="box">
+    <div class="row"><label for="h-text">Tekst</label></div>
+    <textarea id="h-text" placeholder="Wpisz tekst do zahaszowania…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="h-out">Hasz (hex)</label><button type="button" data-copy="h-out">Kopiuj</button></div>
+    <textarea id="h-out" class="mono" readonly></textarea>
+  </div>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const key=$("key"),plain=$("plain"),cipher=$("cipher"),status=$("status");
 const te=new TextEncoder(),td=new TextDecoder();
-let mode="enc",ticket=0,timer=null;
+const views=["menu","symetryczne","asymetryczne","haszowanie"];
+function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
+addEventListener("hashchange",route);route();
 
 function toB64(buf){let s="";const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
 function fromB64(str){const s=atob(str.replace(/\s+/g,""));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+function say(el,msg,cls){el.textContent=msg;el.className="st "+(cls||"")}
+document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const el=$(btn.dataset.copy);
+  try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();document.execCommand("copy")}
+  const t=btn.textContent;btn.textContent="Skopiowano";setTimeout(()=>btn.textContent=t,1200);
+}));
+
+/* ---------- Symetryczne ---------- */
+const sKey=$("s-key"),sPlain=$("s-plain"),sCipher=$("s-cipher"),sSt=$("s-st");
+let sMode="enc",sTicket=0,sTimer=null;
 async function derive(pass,salt){
   const base=await crypto.subtle.importKey("raw",te.encode(pass),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
-async function encrypt(pass,text){
+async function sEncrypt(pass,text){
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   const k=await derive(pass,salt);
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,te.encode(text)));
   const out=new Uint8Array(28+ct.length);out.set(salt,0);out.set(iv,16);out.set(ct,28);
   return toB64(out);
 }
-async function decrypt(pass,b64){
-  const d=fromB64(b64);
-  if(d.length<45)throw new Error("short");
+async function sDecrypt(pass,b64){
+  const d=fromB64(b64);if(d.length<45)throw new Error("short");
   const k=await derive(pass,d.slice(0,16));
-  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(16,28)},k,d.slice(28));
-  return td.decode(pt);
+  return td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(16,28)},k,d.slice(28)));
 }
-function say(msg,cls){status.textContent=msg;status.className=cls||""}
-
-async function run(){
-  const my=++ticket;
-  if(!window.crypto||!crypto.subtle){say("Ta przeglądarka nie obsługuje szyfrowania (wymagane https).","err");return}
-  if(mode==="enc"){
-    if(!key.value||!plain.value){cipher.value="";say(!key.value?"Wpisz klucz.":"");return}
-    say("Szyfruję…");
-    try{const r=await encrypt(key.value,plain.value);if(my!==ticket)return;cipher.value=r;say("Zaszyfrowano.","ok")}
-    catch(e){if(my===ticket)say("Błąd szyfrowania.","err")}
+async function sRun(){
+  const my=++sTicket;
+  if(sMode==="enc"){
+    if(!sKey.value||!sPlain.value){sCipher.value="";say(sSt,sKey.value?"":"Wpisz klucz.");return}
+    say(sSt,"Szyfruję…");
+    try{const r=await sEncrypt(sKey.value,sPlain.value);if(my!==sTicket)return;sCipher.value=r;say(sSt,"Zaszyfrowano.","ok")}
+    catch(e){if(my===sTicket)say(sSt,"Błąd szyfrowania.","err")}
   }else{
-    if(!key.value||!cipher.value.trim()){plain.value="";say(!key.value?"Wpisz klucz.":"");return}
-    say("Odszyfrowuję…");
-    try{const r=await decrypt(key.value,cipher.value);if(my!==ticket)return;plain.value=r;say("Odszyfrowano.","ok")}
-    catch(e){if(my===ticket){plain.value="";say("Nie udało się odszyfrować: zły klucz albo uszkodzony szyfrogram.","err")}}
+    if(!sKey.value||!sCipher.value.trim()){sPlain.value="";say(sSt,sKey.value?"":"Wpisz klucz.");return}
+    say(sSt,"Odszyfrowuję…");
+    try{const r=await sDecrypt(sKey.value,sCipher.value);if(my!==sTicket)return;sPlain.value=r;say(sSt,"Odszyfrowano.","ok")}
+    catch(e){if(my===sTicket){sPlain.value="";say(sSt,"Nie udało się odszyfrować: zły klucz albo uszkodzony szyfrogram.","err")}}
   }
 }
-function later(){clearTimeout(timer);timer=setTimeout(run,250)}
+const sLater=()=>{clearTimeout(sTimer);sTimer=setTimeout(sRun,250)};
+sPlain.addEventListener("input",()=>{sMode="enc";sLater()});
+sCipher.addEventListener("input",()=>{sMode="dec";sLater()});
+sKey.addEventListener("input",sLater);
+$("s-show").addEventListener("change",e=>{sKey.type=e.target.checked?"text":"password"});
 
-plain.addEventListener("input",()=>{mode="enc";later()});
-cipher.addEventListener("input",()=>{mode="dec";later()});
-key.addEventListener("input",later);
-$("show").addEventListener("change",e=>{key.type=e.target.checked?"text":"password"});
+/* ---------- Asymetryczne ---------- */
+const aSt=$("a-st"),rsa={name:"RSA-OAEP",hash:"SHA-256"};
+$("a-gen").addEventListener("click",async()=>{
+  say(aSt,"Generuję klucze…");
+  try{
+    const kp=await crypto.subtle.generateKey({name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["encrypt","decrypt"]);
+    $("a-pub").value=toB64(await crypto.subtle.exportKey("spki",kp.publicKey));
+    $("a-priv").value=toB64(await crypto.subtle.exportKey("pkcs8",kp.privateKey));
+    say(aSt,"Wygenerowano parę kluczy.","ok");
+  }catch(e){say(aSt,"Nie udało się wygenerować kluczy.","err")}
+});
+$("a-enc").addEventListener("click",async()=>{
+  const pub=$("a-pub").value.trim(),txt=$("a-plain").value;
+  if(!pub||!txt){say(aSt,"Potrzebny klucz publiczny i tekst jawny.","err");return}
+  const bytes=te.encode(txt);
+  if(bytes.length>190){say(aSt,"Tekst jest za długi dla RSA (maks. 190 bajtów).","err");return}
+  try{
+    const k=await crypto.subtle.importKey("spki",fromB64(pub),rsa,false,["encrypt"]);
+    $("a-cipher").value=toB64(await crypto.subtle.encrypt({name:"RSA-OAEP"},k,bytes));
+    say(aSt,"Zaszyfrowano.","ok");
+  }catch(e){say(aSt,"Nieprawidłowy klucz publiczny.","err")}
+});
+$("a-dec").addEventListener("click",async()=>{
+  const priv=$("a-priv").value.trim(),ct=$("a-cipher").value.trim();
+  if(!priv||!ct){say(aSt,"Potrzebny klucz prywatny i szyfrogram.","err");return}
+  try{
+    const k=await crypto.subtle.importKey("pkcs8",fromB64(priv),rsa,false,["decrypt"]);
+    $("a-plain").value=td.decode(await crypto.subtle.decrypt({name:"RSA-OAEP"},k,fromB64(ct)));
+    say(aSt,"Odszyfrowano.","ok");
+  }catch(e){say(aSt,"Nie udało się odszyfrować: zły klucz prywatny albo uszkodzony szyfrogram.","err")}
+});
 
-function wireCopy(btn,el){
-  btn.addEventListener("click",async()=>{
-    try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();document.execCommand("copy")}
-    const t=btn.textContent;btn.textContent="Skopiowano";setTimeout(()=>btn.textContent=t,1200);
-  });
+/* ---------- Haszowanie ---------- */
+async function hRun(){
+  const t=$("h-text").value;
+  if(!t){$("h-out").value="";return}
+  const d=new Uint8Array(await crypto.subtle.digest($("h-algo").value,te.encode(t)));
+  $("h-out").value=Array.from(d,x=>x.toString(16).padStart(2,"0")).join("");
 }
-wireCopy($("cp1"),plain);wireCopy($("cp2"),cipher);
+$("h-text").addEventListener("input",hRun);
+$("h-algo").addEventListener("change",hRun);
 </script>
 </body>
 </html>
