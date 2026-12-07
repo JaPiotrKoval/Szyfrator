@@ -51,6 +51,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#haszowanie"><b>#️⃣ Funkcje haszujące</b><span>Skrót z tekstu: SHA-1, SHA-256, SHA-384, SHA-512.</span></a>
     <a class="card" href="#gaderypoluki"><b>🔡 GADERYPOLUKI</b><span>Klasyczny szyfr podstawieniowy z własnym kluczem par liter.</span></a>
     <a class="card" href="#polibiusz"><b>🔢 Szachownica Polibiusza</b><span>Litery jako pary cyfr, z opcjonalnym słowem kluczem.</span></a>
+    <a class="card" href="#morse"><b>📡 Alfabet Morse'a</b><span>Zamiana tekstu na kod Morse'a — z odsłuchaniem dźwięku.</span></a>
   </div>
 </section>
 
@@ -161,11 +162,35 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   <p class="hint">Obsługiwane są tylko litery A–Z (polskie znaki i cyfry są pomijane). To prosty szyfr podstawieniowy, łatwy do złamania.</p>
 </section>
 
+<section id="v-morse" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>📡 Alfabet Morse'a</h2>
+  <p class="sub">Zamienia tekst na kropki i kreski (i na odwrót), a do tego pozwala odsłuchać wiadomość jako sygnał dźwiękowy.</p>
+  <div class="box">
+    <div class="row"><label for="m-plain">Tekst</label><button type="button" data-copy="m-plain">Kopiuj</button></div>
+    <textarea id="m-plain" placeholder="Wpisz tekst (litery, cyfry, podstawowa interpunkcja)…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="m-morse">Kod Morse'a</label><button type="button" data-copy="m-morse">Kopiuj</button></div>
+    <textarea id="m-morse" class="mono" placeholder="np. ... --- ...  — albo wklej kod, żeby go odczytać (znak / między słowami)"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="m-wpm">Tempo odtwarzania (WPM)</label><span class="mono" id="m-wpm-val">20</span></div>
+    <input type="text" id="m-wpm" value="20">
+  </div>
+  <div class="btns">
+    <button class="main" id="m-play" type="button">▶ Odtwórz dźwięk</button>
+    <button id="m-stop" type="button">⏹ Stop</button>
+  </div>
+  <div class="st" id="m-st"></div>
+  <p class="hint">Nieznane znaki są pomijane. Słowa oddziela się znakiem „/" w kodzie Morse'a.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -338,6 +363,75 @@ pCipher.addEventListener("input",()=>{pMode="dec";pLater()});
 pKey.addEventListener("input",()=>{pLater()});
 $("p-reset").addEventListener("click",()=>{pKey.value="";pRun()});
 pRun();
+
+/* ---------- Alfabet Morse'a ---------- */
+const MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+"0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-","&":".-...",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-","\"":".-..-.","$":"...-..-","@":".--.-."};
+const MORSE_REV={};for(const k in MORSE)MORSE_REV[MORSE[k]]=k;
+const mPlain=$("m-plain"),mMorse=$("m-morse"),mSt=$("m-st"),mWpm=$("m-wpm"),mWpmVal=$("m-wpm-val");
+let mMode="enc",mTimer=null;
+function textToMorse(text){
+  return text.toUpperCase().split(/(\s+)/).map(word=>{
+    if(/^\s+$/.test(word))return null;
+    return word.split("").map(ch=>MORSE[ch]||"").filter(Boolean).join(" ");
+  }).filter(w=>w!==null&&w!=="").join(" / ");
+}
+function morseToText(code){
+  return code.trim().split("/").map(word=>
+    word.trim().split(/\s+/).map(sym=>MORSE_REV[sym]||"").join("")
+  ).join(" ");
+}
+function mRun(){
+  if(mMode==="enc"){mMorse.value=textToMorse(mPlain.value)}
+  else{mPlain.value=morseToText(mMorse.value)}
+}
+const mLater=()=>{clearTimeout(mTimer);mTimer=setTimeout(mRun,200)};
+mPlain.addEventListener("input",()=>{mMode="enc";mLater()});
+mMorse.addEventListener("input",()=>{mMode="dec";mLater()});
+
+let audioCtx=null,mStopFlag=false;
+function getWpm(){
+  let v=parseInt(mWpm.value,10);
+  if(!v||v<5)v=5;if(v>40)v=40;
+  return v;
+}
+mWpm.addEventListener("input",()=>{mWpmVal.textContent=getWpm()});
+function beep(ctx,start,dur){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.value=600;osc.type="sine";
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(0.3,start+0.005);
+  gain.gain.setValueAtTime(0.3,start+dur-0.005);
+  gain.gain.linearRampToValueAtTime(0,start+dur);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(start);osc.stop(start+dur+0.01);
+}
+$("m-play").addEventListener("click",async()=>{
+  const code=mMode==="dec"?mMorse.value:textToMorse(mPlain.value);
+  if(!code.trim()){say(mSt,"Brak kodu do odtworzenia.","err");return}
+  mStopFlag=false;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")await audioCtx.resume();
+  }catch(e){say(mSt,"Dźwięk nie jest dostępny w tej przeglądarce.","err");return}
+  const unit=1.2/getWpm();
+  let t=audioCtx.currentTime+0.1;
+  say(mSt,"Odtwarzam…","ok");
+  for(const ch of code){
+    if(mStopFlag)break;
+    if(ch===".") {beep(audioCtx,t,unit);t+=unit*2}
+    else if(ch==="-"){beep(audioCtx,t,unit*3);t+=unit*4}
+    else if(ch===" "){t+=unit*2}
+    else if(ch==="/"){t+=unit*4}
+  }
+  setTimeout(()=>{if(!mStopFlag)say(mSt,"Zakończono.","ok")},Math.max(0,(t-audioCtx.currentTime)*1000));
+});
+$("m-stop").addEventListener("click",()=>{
+  mStopFlag=true;
+  if(audioCtx){audioCtx.close();audioCtx=null}
+  say(mSt,"Zatrzymano.");
+});
 </script>
 </body>
 </html>
