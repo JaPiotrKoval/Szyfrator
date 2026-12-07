@@ -52,6 +52,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#gaderypoluki"><b>🔡 GADERYPOLUKI</b><span>Klasyczny szyfr podstawieniowy z własnym kluczem par liter.</span></a>
     <a class="card" href="#polibiusz"><b>🔢 Szachownica Polibiusza</b><span>Litery jako pary cyfr, z opcjonalnym słowem kluczem.</span></a>
     <a class="card" href="#morse"><b>📡 Alfabet Morse'a</b><span>Zamiana tekstu na kod Morse'a — z odsłuchaniem dźwięku.</span></a>
+    <a class="card" href="#cezar"><b>➕ Szyfr Cezara</b><span>Przesunięcie liter o klucz od 1 do 26.</span></a>
   </div>
 </section>
 
@@ -186,11 +187,31 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   <p class="hint">Nieznane znaki są pomijane. Słowa oddziela się znakiem „/" w kodzie Morse'a.</p>
 </section>
 
+<section id="v-cezar" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>➕ Szyfr Cezara</h2>
+  <p class="sub">Każda litera przesuwa się w alfabecie o wybraną liczbę miejsc (klucz od 1 do 26). To samo pole działa w obie strony.</p>
+  <div class="box">
+    <div class="row"><label for="c-key">Klucz (przesunięcie)</label><span class="mono" id="c-key-val">3</span></div>
+    <input type="text" id="c-key" value="3">
+  </div>
+  <div class="st" id="c-st"></div>
+  <div class="box">
+    <div class="row"><label for="c-plain">Tekst jawny</label><button type="button" data-copy="c-plain">Kopiuj</button></div>
+    <textarea id="c-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="c-cipher">Tekst zaszyfrowany</label><button type="button" data-copy="c-cipher">Kopiuj</button></div>
+    <textarea id="c-cipher" placeholder="Tu pojawi się wynik. Możesz też wkleić zaszyfrowany tekst, żeby go odszyfrować."></textarea>
+  </div>
+  <p class="hint">Obsługiwane są litery A–Z (wielkość liter zachowana). To prosty szyfr podstawieniowy, łatwy do złamania — dobry do zabawy, nie do ochrony prawdziwych danych.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -432,6 +453,41 @@ $("m-stop").addEventListener("click",()=>{
   if(audioCtx){audioCtx.close();audioCtx=null}
   say(mSt,"Zatrzymano.");
 });
+
+/* ---------- Szyfr Cezara ---------- */
+const cKey=$("c-key"),cKeyVal=$("c-key-val"),cPlain=$("c-plain"),cCipher=$("c-cipher"),cSt=$("c-st");
+let cMode="enc",cTimer=null;
+function getShift(){
+  let v=parseInt(cKey.value,10);
+  if(isNaN(v))return null;
+  v=((v-1)%26+26)%26+1; // normalize to 1-26
+  return v;
+}
+function caesarShift(text,shift){
+  return text.split("").map(ch=>{
+    const code=ch.charCodeAt(0);
+    if(code>=65&&code<=90)return String.fromCharCode((code-65+shift)%26+65);
+    if(code>=97&&code<=122)return String.fromCharCode((code-97+shift)%26+97);
+    return ch;
+  }).join("");
+}
+function cRun(){
+  const raw=parseInt(cKey.value,10);
+  if(isNaN(raw)||cKey.value.trim()===""){
+    say(cSt,"Wpisz klucz: liczbę od 1 do 26.","err");
+    return;
+  }
+  const shift=getShift();
+  cKeyVal.textContent=shift;
+  say(cSt,"Klucz: "+shift+".","ok");
+  if(cMode==="enc"){cCipher.value=caesarShift(cPlain.value,shift)}
+  else{cPlain.value=caesarShift(cCipher.value,26-shift)}
+}
+const cLater=()=>{clearTimeout(cTimer);cTimer=setTimeout(cRun,200)};
+cPlain.addEventListener("input",()=>{cMode="enc";cLater()});
+cCipher.addEventListener("input",()=>{cMode="dec";cLater()});
+cKey.addEventListener("input",()=>{cLater()});
+cRun();
 </script>
 </body>
 </html>
