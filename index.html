@@ -50,6 +50,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#asymetryczne"><b>🗝️ Szyfrowanie asymetryczne</b><span>Para kluczy: publiczny szyfruje, prywatny odszyfrowuje (RSA).</span></a>
     <a class="card" href="#haszowanie"><b>#️⃣ Funkcje haszujące</b><span>Skrót z tekstu: SHA-1, SHA-256, SHA-384, SHA-512.</span></a>
     <a class="card" href="#gaderypoluki"><b>🔡 GADERYPOLUKI</b><span>Klasyczny szyfr podstawieniowy z własnym kluczem par liter.</span></a>
+    <a class="card" href="#polibiusz"><b>🔢 Szachownica Polibiusza</b><span>Litery jako pary cyfr, z opcjonalnym słowem kluczem.</span></a>
   </div>
 </section>
 
@@ -140,11 +141,31 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   <p class="hint">To prosty szyfr podstawieniowy, łatwy do złamania — dobry do zabawy, nie do ochrony prawdziwych danych. Do tego służy szyfrowanie symetryczne lub asymetryczne.</p>
 </section>
 
+<section id="v-polibiusz" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔢 Szachownica Polibiusza</h2>
+  <p class="sub">Każda litera to para cyfr (rząd, kolumna) w siatce 5×5. Litery I oraz J dzielą jedno pole. Możesz podać słowo klucz, które przestawia kolejność liter w siatce — bez klucza używany jest zwykły alfabet.</p>
+  <div class="box">
+    <div class="row"><label for="p-key">Słowo klucz (opcjonalne)</label><button type="button" id="p-reset">Wyczyść</button></div>
+    <input type="text" id="p-key" placeholder="np. SZYFR" autocomplete="off">
+  </div>
+  <div class="st" id="p-st"></div>
+  <div class="box">
+    <div class="row"><label for="p-plain">Tekst jawny</label><button type="button" data-copy="p-plain">Kopiuj</button></div>
+    <textarea id="p-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="p-cipher">Tekst zaszyfrowany (pary cyfr)</label><button type="button" data-copy="p-cipher">Kopiuj</button></div>
+    <textarea id="p-cipher" class="mono" placeholder="np. 43 24 54 13 42 — albo wklej taki tekst, żeby go odszyfrować"></textarea>
+  </div>
+  <p class="hint">Obsługiwane są tylko litery A–Z (polskie znaki i cyfry są pomijane). To prosty szyfr podstawieniowy, łatwy do złamania.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -274,6 +295,49 @@ gCipher.addEventListener("input",()=>{gMode="dec";gLater()});
 gKey.addEventListener("input",()=>{gMode="enc";gLater()});
 $("g-reset").addEventListener("click",()=>{gKey.value=DEFAULT_KEY;gMode="enc";gRun()});
 gRun();
+
+/* ---------- Szachownica Polibiusza ---------- */
+const pKey=$("p-key"),pPlain=$("p-plain"),pCipher=$("p-cipher"),pSt=$("p-st");
+let pMode="enc",pTimer=null;
+function polyAlphabet(keyword){
+  const base="ABCDEFGHIKLMNOPQRSTUVWXYZ"; // 25 letters, I/J merged
+  const clean=(keyword||"").toUpperCase().replace(/J/g,"I").replace(/[^A-Z]/g,"");
+  let order="";
+  for(const ch of clean){if(!order.includes(ch))order+=ch}
+  for(const ch of base){if(!order.includes(ch))order+=ch}
+  return order;
+}
+function polyEncrypt(text,alpha){
+  const out=[];
+  for(const ch of text.toUpperCase().replace(/J/g,"I")){
+    const idx=alpha.indexOf(ch);
+    if(idx<0)continue;
+    out.push(String(Math.floor(idx/5)+1)+String(idx%5+1));
+  }
+  return out.join(" ");
+}
+function polyDecrypt(text,alpha){
+  const digits=(text.match(/\d/g)||[]).join("");
+  let out="";
+  for(let i=0;i+1<digits.length;i+=2){
+    const r=Number(digits[i])-1,c=Number(digits[i+1])-1;
+    if(r<0||r>4||c<0||c>4)continue;
+    out+=alpha[r*5+c];
+  }
+  return out;
+}
+function pRun(){
+  const alpha=polyAlphabet(pKey.value);
+  say(pSt,pKey.value.trim()?"Zastosowano słowo klucz.":"Alfabet standardowy (bez klucza).","ok");
+  if(pMode==="enc"){pCipher.value=polyEncrypt(pPlain.value,alpha)}
+  else{pPlain.value=polyDecrypt(pCipher.value,alpha)}
+}
+const pLater=()=>{clearTimeout(pTimer);pTimer=setTimeout(pRun,200)};
+pPlain.addEventListener("input",()=>{pMode="enc";pLater()});
+pCipher.addEventListener("input",()=>{pMode="dec";pLater()});
+pKey.addEventListener("input",()=>{pLater()});
+$("p-reset").addEventListener("click",()=>{pKey.value="";pRun()});
+pRun();
 </script>
 </body>
 </html>
