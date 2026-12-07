@@ -49,6 +49,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#symetryczne"><b>🔑 Szyfrowanie symetryczne</b><span>Jeden klucz do szyfrowania i odszyfrowania (AES-256).</span></a>
     <a class="card" href="#asymetryczne"><b>🗝️ Szyfrowanie asymetryczne</b><span>Para kluczy: publiczny szyfruje, prywatny odszyfrowuje (RSA).</span></a>
     <a class="card" href="#haszowanie"><b>#️⃣ Funkcje haszujące</b><span>Skrót z tekstu: SHA-1, SHA-256, SHA-384, SHA-512.</span></a>
+    <a class="card" href="#gaderypoluki"><b>🔡 GADERYPOLUKI</b><span>Klasyczny szyfr podstawieniowy z własnym kluczem par liter.</span></a>
   </div>
 </section>
 
@@ -119,11 +120,31 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   </div>
 </section>
 
+<section id="v-gaderypoluki" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔡 GADERYPOLUKI</h2>
+  <p class="sub">Klasyczny szyfr: litery zamieniają się parami. Domyślny klucz to GA-DE-RY-PO-LU-KI, ale możesz wpisać własny, np. FR-AK-SO-IM-IL-ZU. To samo narzędzie szyfruje i odszyfrowuje, bo zamiana działa w obie strony.</p>
+  <div class="box">
+    <div class="row"><label for="g-key">Klucz (6 par liter)</label><button type="button" id="g-reset">Domyślny</button></div>
+    <input type="text" id="g-key" value="GA-DE-RY-PO-LU-KI" autocomplete="off">
+  </div>
+  <div class="st" id="g-st"></div>
+  <div class="box">
+    <div class="row"><label for="g-plain">Tekst jawny</label><button type="button" data-copy="g-plain">Kopiuj</button></div>
+    <textarea id="g-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="g-cipher">Tekst zaszyfrowany</label><button type="button" data-copy="g-cipher">Kopiuj</button></div>
+    <textarea id="g-cipher" placeholder="Tu pojawi się wynik. Możesz też wkleić zaszyfrowany tekst, żeby go odszyfrować."></textarea>
+  </div>
+  <p class="hint">To prosty szyfr podstawieniowy, łatwy do złamania — dobry do zabawy, nie do ochrony prawdziwych danych. Do tego służy szyfrowanie symetryczne lub asymetryczne.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -216,6 +237,43 @@ async function hRun(){
 }
 $("h-text").addEventListener("input",hRun);
 $("h-algo").addEventListener("change",hRun);
+
+/* ---------- GADERYPOLUKI ---------- */
+const gKey=$("g-key"),gPlain=$("g-plain"),gCipher=$("g-cipher"),gSt=$("g-st");
+let gMode="enc",gTimer=null;
+const DEFAULT_KEY="GA-DE-RY-PO-LU-KI";
+function parseKey(raw){
+  const letters=raw.toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ]/g,"");
+  if(letters.length!==12)return null;
+  const seen=new Set();
+  for(const ch of letters){if(seen.has(ch))return null;seen.add(ch)}
+  const map={};
+  for(let i=0;i<12;i+=2){map[letters[i]]=letters[i+1];map[letters[i+1]]=letters[i]}
+  return map;
+}
+function gApply(text,map){
+  return text.split("").map(ch=>{
+    const up=ch.toUpperCase();
+    if(map[up]){return ch===up?map[up]:map[up].toLowerCase()}
+    return ch;
+  }).join("");
+}
+function gRun(){
+  const map=parseKey(gKey.value);
+  if(!map){
+    say(gSt,"Błędny klucz: potrzebne dokładnie 6 par (12 różnych liter), bez powtórzeń.","err");
+    return;
+  }
+  say(gSt,"Klucz poprawny.","ok");
+  if(gMode==="enc"){gCipher.value=gApply(gPlain.value,map)}
+  else{gPlain.value=gApply(gCipher.value,map)}
+}
+const gLater=()=>{clearTimeout(gTimer);gTimer=setTimeout(gRun,200)};
+gPlain.addEventListener("input",()=>{gMode="enc";gLater()});
+gCipher.addEventListener("input",()=>{gMode="dec";gLater()});
+gKey.addEventListener("input",()=>{gMode="enc";gLater()});
+$("g-reset").addEventListener("click",()=>{gKey.value=DEFAULT_KEY;gMode="enc";gRun()});
+gRun();
 </script>
 </body>
 </html>
