@@ -57,6 +57,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#ulamkowy"><b>➗ Szyfr ułamkowy</b><span>Litery jako ułamki: kolumna przez numer grupy liter.</span></a>
     <a class="card" href="#zegarowy"><b>🕐 Szyfr zegarowy</b><span>Litery jako godziny, z animowanymi tarczami zegara.</span></a>
     <a class="card" href="#spirala"><b>🌀 Szyfr spiralowy</b><span>Tekst zapisany po spirali w kwadratowej siatce liter.</span></a>
+    <a class="card" href="#binarny"><b>💻 Kod binarny</b><span>Zamiana tekstu na ciąg zer i jedynek (i z powrotem).</span></a>
   </div>
 </section>
 
@@ -130,7 +131,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
 <section id="v-gaderypoluki" hidden>
   <a class="back" href="#">← Menu</a>
   <h2>🔡 GADERYPOLUKI</h2>
-  <p class="sub">Klasyczny szyfr: litery zamieniają się parami. Domyślny klucz to GA-DE-RY-PO-LU-KI, ale możesz wpisać własny, np. FR-AK-SO-IM-JL-ZU. To samo narzędzie szyfruje i odszyfrowuje, bo zamiana działa w obie strony.</p>
+  <p class="sub">Klasyczny szyfr: litery zamieniają się parami. Domyślny klucz to GA-DE-RY-PO-LU-KI, ale możesz wpisać własny, np. FR-AK-SO-IM-IL-ZU. To samo narzędzie szyfruje i odszyfrowuje, bo zamiana działa w obie strony.</p>
   <div class="box">
     <div class="row"><label for="g-key">Klucz (6 par liter)</label><button type="button" id="g-reset">Domyślny</button></div>
     <input type="text" id="g-key" value="GA-DE-RY-PO-LU-KI" autocomplete="off">
@@ -282,11 +283,27 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   <p class="hint">Obsługiwane są litery A–Z, spacje i inne znaki są pomijane. Do odszyfrowania siatka musi mieć długość będącą kwadratem liczby całkowitej (np. 16, 25, 36).</p>
 </section>
 
+<section id="v-binarny" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>💻 Kod binarny</h2>
+  <p class="sub">Każdy znak zamienia się na swój kod w systemie dwójkowym (8 bitów na bajt). Działa też z polskimi literami, spacjami i znakami interpunkcyjnymi.</p>
+  <div class="box">
+    <div class="row"><label for="b-plain">Tekst jawny</label><button type="button" data-copy="b-plain">Kopiuj</button></div>
+    <textarea id="b-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="b-cipher">Kod binarny</label><button type="button" data-copy="b-cipher">Kopiuj</button></div>
+    <textarea id="b-cipher" class="mono" placeholder="np. 01001000 01101001 — albo wklej taki kod, żeby go odczytać"></textarea>
+  </div>
+  <div class="st" id="b-st"></div>
+  <p class="hint">Polskie znaki (ą, ę, ż…) zajmują 2 bajty (16 bitów) w kodowaniu UTF-8, więc nie dziw się dłuższym ciągom.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -741,6 +758,35 @@ function spRun(){
 const spLater=()=>{clearTimeout(spTimer);spTimer=setTimeout(spRun,200)};
 spPlain.addEventListener("input",()=>{spMode="enc";spLater()});
 spCipher.addEventListener("input",()=>{spMode="dec";spLater()});
+
+/* ---------- Kod binarny ---------- */
+function textToBinary(text){
+  const bytes=te.encode(text);
+  return Array.from(bytes,b=>b.toString(2).padStart(8,"0")).join(" ");
+}
+function binaryToText(text){
+  const bits=text.replace(/[^01]/g,"");
+  if(bits.length===0)return{text:""};
+  if(bits.length%8!==0)return{error:"Liczba bitów (0 i 1) musi być wielokrotnością 8."};
+  const bytes=[];
+  for(let i=0;i<bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));
+  try{return{text:td.decode(new Uint8Array(bytes),{fatal:true})}}
+  catch(e){return{error:"To nie jest poprawny kod binarny tekstu (uszkodzone bajty UTF-8)."}}
+}
+const bPlain=$("b-plain"),bCipher=$("b-cipher"),bSt=$("b-st");
+let bMode="enc",bTimer=null;
+function bRun(){
+  if(bMode==="enc"){
+    bCipher.value=textToBinary(bPlain.value);say(bSt,"");
+  }else{
+    const r=binaryToText(bCipher.value);
+    if(r.error){say(bSt,r.error,"err")}
+    else{bPlain.value=r.text;say(bSt,"")}
+  }
+}
+const bLater=()=>{clearTimeout(bTimer);bTimer=setTimeout(bRun,200)};
+bPlain.addEventListener("input",()=>{bMode="enc";bLater()});
+bCipher.addEventListener("input",()=>{bMode="dec";bLater()});
 </script>
 </body>
 </html>
