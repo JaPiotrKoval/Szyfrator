@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Szyfrator</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#667085;--border:#d5d9e0;--accent:#4f46e5;--ok:#15803d;--err:#b91c1c;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b22;--text:#e8eaf0;--muted:#9aa3b2;--border:#2c313c;--accent:#818cf8;--ok:#4ade80;--err:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#181b22;--text:#e8eaf0;--muted:#9aa3b2;--border:#2c313c;--accent:#818cf8;--ok:#4ade80;--err:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+[hidden]{display:none!important}
+main{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+h1{margin:0 0 4px;font-size:1.7rem}h2{margin:0 0 4px;font-size:1.4rem}
+.sub{margin:0 0 22px;color:var(--muted);font-size:.95rem}
+.grid{display:grid;gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1.1rem;margin-bottom:4px}
+.card span{color:var(--muted);font-size:.92rem}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);text-decoration:none;font-size:.95rem}
+.box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+label{font-weight:600;font-size:.95rem}
+textarea,input[type=password],input[type=text],select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font:inherit;font-size:1rem}
+textarea{min-height:100px;resize:vertical}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;word-break:break-all}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent)}
+button{background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.opt{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.st{min-height:1.5em;font-size:.9rem;color:var(--muted)}
+.st.ok{color:var(--ok)}.st.err{color:var(--err)}
+.hint{font-size:.85rem;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+
+<section id="v-menu">
+  <h1>🔐 Szyfrator</h1>
+  <p class="sub">Wybierz rodzaj narzędzia. Wszystko działa w Twojej przeglądarce i nic nie jest nigdzie wysyłane.</p>
+  <div class="grid">
+    <a class="card" href="#symetryczne"><b>🔑 Szyfrowanie symetryczne</b><span>Jeden klucz do szyfrowania i odszyfrowania (AES-256).</span></a>
+    <a class="card" href="#asymetryczne"><b>🗝️ Szyfrowanie asymetryczne</b><span>Para kluczy: publiczny szyfruje, prywatny odszyfrowuje (RSA).</span></a>
+    <a class="card" href="#haszowanie"><b>#️⃣ Funkcje haszujące</b><span>Skrót z tekstu: SHA-1, SHA-256, SHA-384, SHA-512.</span></a>
+    <a class="card" href="#gaderypoluki"><b>🔡 GADERYPOLUKI</b><span>Klasyczny szyfr podstawieniowy z własnym kluczem par liter.</span></a>
+    <a class="card" href="#polibiusz"><b>🔢 Szachownica Polibiusza</b><span>Litery jako pary cyfr, z opcjonalnym słowem kluczem.</span></a>
+    <a class="card" href="#morse"><b>📡 Alfabet Morse'a</b><span>Zamiana tekstu na kod Morse'a — z odsłuchaniem dźwięku.</span></a>
+    <a class="card" href="#cezar"><b>➕ Szyfr Cezara</b><span>Przesunięcie liter o klucz od 1 do 26.</span></a>
+    <a class="card" href="#czcionka"><b>🔣 Nietypowa czcionka</b><span>Zamiana liter na symbole, zamiast zmiany fontu na komputerze.</span></a>
+    <a class="card" href="#ulamkowy"><b>➗ Szyfr ułamkowy</b><span>Litery jako ułamki: kolumna przez numer grupy liter.</span></a>
+    <a class="card" href="#zegarowy"><b>🕐 Szyfr zegarowy</b><span>Litery jako godziny, z animowanymi tarczami zegara.</span></a>
+    <a class="card" href="#spirala"><b>🌀 Szyfr spiralowy</b><span>Tekst zapisany po spirali w kwadratowej siatce liter.</span></a>
+    <a class="card" href="#binarny"><b>💻 Kod binarny</b><span>Zamiana tekstu na ciąg zer i jedynek (i z powrotem).</span></a>
+  </div>
+</section>
+
+<section id="v-symetryczne" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔑 Szyfrowanie symetryczne</h2>
+  <p class="sub">Wpisz klucz i tekst jawny, a dostaniesz szyfrogram. Albo klucz i szyfrogram, a dostaniesz tekst.</p>
+  <div class="box">
+    <div class="row"><label for="s-key">1. Klucz</label><span class="opt"><input type="checkbox" id="s-show"><label for="s-show" style="font-weight:400">pokaż</label></span></div>
+    <input type="password" id="s-key" autocomplete="off" placeholder="Twoje hasło / klucz">
+  </div>
+  <div class="box">
+    <div class="row"><label for="s-plain">2. Tekst jawny</label><button type="button" data-copy="s-plain">Kopiuj</button></div>
+    <textarea id="s-plain" placeholder="Wpisz tu to, co chcesz zaszyfrować…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="s-cipher">3. Szyfrogram</label><button type="button" data-copy="s-cipher">Kopiuj</button></div>
+    <textarea id="s-cipher" class="mono" placeholder="Tu pojawi się szyfrogram. Możesz też wkleić własny, żeby go odszyfrować."></textarea>
+  </div>
+  <div class="st" id="s-st"></div>
+  <p class="hint">AES-256-GCM, klucz z hasła przez PBKDF2. Każde szyfrowanie używa nowej losowej soli, więc ten sam tekst da za każdym razem inny szyfrogram.</p>
+</section>
+
+<section id="v-asymetryczne" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🗝️ Szyfrowanie asymetryczne</h2>
+  <p class="sub">Wygeneruj parę kluczy. Kluczem publicznym każdy może zaszyfrować wiadomość dla Ciebie, ale odszyfruje ją tylko klucz prywatny.</p>
+  <div class="btns"><button class="main" id="a-gen" type="button">Generuj parę kluczy</button></div>
+  <div class="box">
+    <div class="row"><label for="a-pub">Klucz publiczny (do szyfrowania)</label><button type="button" data-copy="a-pub">Kopiuj</button></div>
+    <textarea id="a-pub" class="mono" placeholder="Wygeneruj lub wklej klucz publiczny"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="a-priv">Klucz prywatny (do odszyfrowania, trzymaj w tajemnicy)</label><button type="button" data-copy="a-priv">Kopiuj</button></div>
+    <textarea id="a-priv" class="mono" placeholder="Wygeneruj lub wklej klucz prywatny"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="a-plain">Tekst jawny</label><button type="button" data-copy="a-plain">Kopiuj</button></div>
+    <textarea id="a-plain" placeholder="Wpisz wiadomość (maks. ok. 190 znaków bez polskich liter)"></textarea>
+  </div>
+  <div class="btns">
+    <button class="main" id="a-enc" type="button">Zaszyfruj kluczem publicznym ↓</button>
+    <button class="main" id="a-dec" type="button">↑ Odszyfruj kluczem prywatnym</button>
+  </div>
+  <div class="box">
+    <div class="row"><label for="a-cipher">Szyfrogram</label><button type="button" data-copy="a-cipher">Kopiuj</button></div>
+    <textarea id="a-cipher" class="mono" placeholder="Tu pojawi się szyfrogram lub wklej własny"></textarea>
+  </div>
+  <div class="st" id="a-st"></div>
+  <p class="hint">RSA-OAEP 2048 bit, SHA-256. RSA nadaje się do krótkich wiadomości. Przy dłuższych tekstach używa się go do przekazania klucza, a sam tekst szyfruje się symetrycznie.</p>
+</section>
+
+<section id="v-haszowanie" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>#️⃣ Funkcje haszujące</h2>
+  <p class="sub">Hasz to skrót z tekstu. Ten sam tekst zawsze daje ten sam skrót, ale nie da się go odwrócić do tekstu.</p>
+  <div class="box">
+    <div class="row"><label for="h-algo">Algorytm</label></div>
+    <select id="h-algo"><option>SHA-256</option><option>SHA-1</option><option>SHA-384</option><option>SHA-512</option></select>
+  </div>
+  <div class="box">
+    <div class="row"><label for="h-text">Tekst</label></div>
+    <textarea id="h-text" placeholder="Wpisz tekst do zahaszowania…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="h-out">Hasz (hex)</label><button type="button" data-copy="h-out">Kopiuj</button></div>
+    <textarea id="h-out" class="mono" readonly></textarea>
+  </div>
+</section>
+
+<section id="v-gaderypoluki" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔡 GADERYPOLUKI</h2>
+  <p class="sub">Klasyczny szyfr: litery zamieniają się parami. Domyślny klucz to GA-DE-RY-PO-LU-KI, ale możesz wpisać własny, np. FR-AK-SO-IM-IL-ZU. To samo narzędzie szyfruje i odszyfrowuje, bo zamiana działa w obie strony.</p>
+  <div class="box">
+    <div class="row"><label for="g-key">Klucz (6 par liter)</label><button type="button" id="g-reset">Domyślny</button></div>
+    <input type="text" id="g-key" value="GA-DE-RY-PO-LU-KI" autocomplete="off">
+  </div>
+  <div class="st" id="g-st"></div>
+  <div class="box">
+    <div class="row"><label for="g-plain">Tekst jawny</label><button type="button" data-copy="g-plain">Kopiuj</button></div>
+    <textarea id="g-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="g-cipher">Tekst zaszyfrowany</label><button type="button" data-copy="g-cipher">Kopiuj</button></div>
+    <textarea id="g-cipher" placeholder="Tu pojawi się wynik. Możesz też wkleić zaszyfrowany tekst, żeby go odszyfrować."></textarea>
+  </div>
+  <p class="hint">To prosty szyfr podstawieniowy, łatwy do złamania — dobry do zabawy, nie do ochrony prawdziwych danych. Do tego służy szyfrowanie symetryczne lub asymetryczne.</p>
+</section>
+
+<section id="v-polibiusz" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔢 Szachownica Polibiusza</h2>
+  <p class="sub">Każda litera to para cyfr (rząd, kolumna) w siatce 5×5. Litery I oraz J dzielą jedno pole. Możesz podać słowo klucz, które przestawia kolejność liter w siatce — bez klucza używany jest zwykły alfabet.</p>
+  <div class="box">
+    <div class="row"><label for="p-key">Słowo klucz (opcjonalne)</label><button type="button" id="p-reset">Wyczyść</button></div>
+    <input type="text" id="p-key" placeholder="np. SZYFR" autocomplete="off">
+  </div>
+  <div class="st" id="p-st"></div>
+  <div class="box">
+    <div class="row"><label for="p-plain">Tekst jawny</label><button type="button" data-copy="p-plain">Kopiuj</button></div>
+    <textarea id="p-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="p-cipher">Tekst zaszyfrowany (pary cyfr)</label><button type="button" data-copy="p-cipher">Kopiuj</button></div>
+    <textarea id="p-cipher" class="mono" placeholder="np. 43 24 54 13 42 — albo wklej taki tekst, żeby go odszyfrować"></textarea>
+  </div>
+  <p class="hint">Obsługiwane są tylko litery A–Z (polskie znaki i cyfry są pomijane). To prosty szyfr podstawieniowy, łatwy do złamania.</p>
+</section>
+
+<section id="v-morse" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>📡 Alfabet Morse'a</h2>
+  <p class="sub">Zamienia tekst na kropki i kreski (i na odwrót), a do tego pozwala odsłuchać wiadomość jako sygnał dźwiękowy.</p>
+  <div class="box">
+    <div class="row"><label for="m-plain">Tekst</label><button type="button" data-copy="m-plain">Kopiuj</button></div>
+    <textarea id="m-plain" placeholder="Wpisz tekst (litery, cyfry, podstawowa interpunkcja)…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="m-morse">Kod Morse'a</label><button type="button" data-copy="m-morse">Kopiuj</button></div>
+    <textarea id="m-morse" class="mono" placeholder="np. ... --- ...  — albo wklej kod, żeby go odczytać (znak / między słowami)"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="m-wpm">Tempo odtwarzania (WPM)</label><span class="mono" id="m-wpm-val">20</span></div>
+    <input type="text" id="m-wpm" value="20">
+  </div>
+  <div class="btns">
+    <button class="main" id="m-play" type="button">▶ Odtwórz dźwięk</button>
+    <button id="m-stop" type="button">⏹ Stop</button>
+  </div>
+  <div class="st" id="m-st"></div>
+  <p class="hint">Nieznane znaki są pomijane. Słowa oddziela się znakiem „/" w kodzie Morse'a.</p>
+</section>
+
+<section id="v-cezar" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>➕ Szyfr Cezara</h2>
+  <p class="sub">Każda litera przesuwa się w alfabecie o wybraną liczbę miejsc (klucz od 1 do 26). To samo pole działa w obie strony.</p>
+  <div class="box">
+    <div class="row"><label for="c-key">Klucz (przesunięcie)</label><span class="mono" id="c-key-val">3</span></div>
+    <input type="text" id="c-key" value="3">
+  </div>
+  <div class="st" id="c-st"></div>
+  <div class="box">
+    <div class="row"><label for="c-plain">Tekst jawny</label><button type="button" data-copy="c-plain">Kopiuj</button></div>
+    <textarea id="c-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="c-cipher">Tekst zaszyfrowany</label><button type="button" data-copy="c-cipher">Kopiuj</button></div>
+    <textarea id="c-cipher" placeholder="Tu pojawi się wynik. Możesz też wkleić zaszyfrowany tekst, żeby go odszyfrować."></textarea>
+  </div>
+  <p class="hint">Obsługiwane są litery A–Z (wielkość liter zachowana). To prosty szyfr podstawieniowy, łatwy do złamania — dobry do zabawy, nie do ochrony prawdziwych danych.</p>
+</section>
+
+<section id="v-czcionka" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔣 Nietypowa czcionka</h2>
+  <p class="sub">W oryginalnym pomyśle chodziło o zmianę czcionki na komputerze (np. Wingdings), żeby litery zamieniły się w symbole. Tu robimy to samo bez specjalnej czcionki: każda litera ma przypisany swój symbol.</p>
+  <div class="box">
+    <div class="row"><label>Klucz (zawsze taki sam)</label></div>
+    <div class="mono" id="k-table" style="line-height:1.9"></div>
+  </div>
+  <div class="box">
+    <div class="row"><label for="k-plain">Tekst jawny</label><button type="button" data-copy="k-plain">Kopiuj</button></div>
+    <textarea id="k-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="k-cipher">Tekst zaszyfrowany (symbole)</label><button type="button" data-copy="k-cipher">Kopiuj</button></div>
+    <textarea id="k-cipher" placeholder="Tu pojawią się symbole. Możesz też wkleić zaszyfrowany tekst, żeby go odczytać."></textarea>
+  </div>
+  <p class="hint">Obsługiwane są litery A–Z (bez rozróżniania wielkości liter, spacje i inne znaki zostają bez zmian). To prosty szyfr podstawieniowy — dobry do zabawy, nie do ochrony prawdziwych danych.</p>
+</section>
+
+<section id="v-ulamkowy" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>➗ Szyfr ułamkowy</h2>
+  <p class="sub">Alfabet dzieli się na 5 grup po 5 liter (ostatnia ma 6). Litera to ułamek: licznik to jej miejsce w grupie, mianownik to numer grupy. Znaki między ułamkami nie mają znaczenia.</p>
+  <div class="box">
+    <div class="row"><label for="u-plain">Tekst jawny</label><button type="button" data-copy="u-plain">Kopiuj</button></div>
+    <textarea id="u-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="u-cipher">Tekst zaszyfrowany (ułamki)</label><button type="button" data-copy="u-cipher">Kopiuj</button></div>
+    <textarea id="u-cipher" class="mono" placeholder="np. 5/2 + 1/1 − 1/3 — albo wklej taki tekst, żeby go odczytać"></textarea>
+  </div>
+  <div class="st" id="u-st"></div>
+  <p class="hint">Grupy: ABCDE=1, FGHIJ=2, KLMNO=3, PQRST=4, UVWXYZ=5. Obsługiwane są litery A–Z.</p>
+</section>
+
+<section id="v-zegarowy" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🕐 Szyfr zegarowy</h2>
+  <p class="sub">Każda litera to inna godzina: A to 1, B to 2, … L to 12 na pierwszej tarczy, a M to 13, N to 14, … Z to 26 na drugiej. Minuty nie mają żadnego znaczenia, są tylko dla kamuflażu.</p>
+  <div class="box">
+    <div class="row"><label for="z-plain">Tekst jawny</label><button type="button" data-copy="z-plain">Kopiuj</button></div>
+    <textarea id="z-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="z-cipher">Tekst zaszyfrowany (godziny)</label><button type="button" data-copy="z-cipher">Kopiuj</button></div>
+    <textarea id="z-cipher" class="mono" placeholder="np. 11:15, 15:12, 3:59 — albo wklej taki tekst, żeby go odczytać"></textarea>
+  </div>
+  <div class="st" id="z-st"></div>
+  <div class="box">
+    <div class="row"><label>Zegary</label></div>
+    <div id="z-clocks" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+  </div>
+  <p class="hint">Zielona wskazówka godzinowa = druga tarcza (litery M–Z, godziny 13–26).</p>
+</section>
+
+<section id="v-spirala" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🌀 Szyfr spiralowy</h2>
+  <p class="sub">Tekst jawny wpisuje się do kwadratowej siatki po spirali od środka na zewnątrz, a potem odczytuje rząd po rzędzie. Puste pola wypełniają się losowymi literami.</p>
+  <div class="box">
+    <div class="row"><label for="sp-plain">Tekst jawny</label><button type="button" data-copy="sp-plain">Kopiuj</button></div>
+    <textarea id="sp-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="sp-cipher">Siatka liter</label><button type="button" data-copy="sp-cipher">Kopiuj</button></div>
+    <textarea id="sp-cipher" class="mono" placeholder="Tu pojawi się siatka. Możesz też wkleić siatkę (kwadratową liczbę liter), żeby ją odczytać."></textarea>
+  </div>
+  <div class="st" id="sp-st"></div>
+  <p class="hint">Obsługiwane są litery A–Z, spacje i inne znaki są pomijane. Do odszyfrowania siatka musi mieć długość będącą kwadratem liczby całkowitej (np. 16, 25, 36).</p>
+</section>
+
+<section id="v-binarny" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>💻 Kod binarny</h2>
+  <p class="sub">Każdy znak zamienia się na swój kod w systemie dwójkowym (8 bitów na bajt). Działa też z polskimi literami, spacjami i znakami interpunkcyjnymi.</p>
+  <div class="box">
+    <div class="row"><label for="b-plain">Tekst jawny</label><button type="button" data-copy="b-plain">Kopiuj</button></div>
+    <textarea id="b-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="b-cipher">Kod binarny</label><button type="button" data-copy="b-cipher">Kopiuj</button></div>
+    <textarea id="b-cipher" class="mono" placeholder="np. 01001000 01101001 — albo wklej taki kod, żeby go odczytać"></textarea>
+  </div>
+  <div class="st" id="b-st"></div>
+  <p class="hint">Polskie znaki (ą, ę, ż…) zajmują 2 bajty (16 bitów) w kodowaniu UTF-8, więc nie dziw się dłuższym ciągom.</p>
+</section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const te=new TextEncoder(),td=new TextDecoder();
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny"];
+function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+
+function toB64(buf){let s="";const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function fromB64(str){const s=atob(str.replace(/\s+/g,""));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+function say(el,msg,cls){el.textContent=msg;el.className="st "+(cls||"")}
+document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const el=$(btn.dataset.copy);
+  try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();document.execCommand("copy")}
+  const t=btn.textContent;btn.textContent="Skopiowano";setTimeout(()=>btn.textContent=t,1200);
+}));
+
+/* ---------- Symetryczne ---------- */
+const sKey=$("s-key"),sPlain=$("s-plain"),sCipher=$("s-cipher"),sSt=$("s-st");
+let sMode="enc",sTicket=0,sTimer=null;
+async function derive(pass,salt){
+  const base=await crypto.subtle.importKey("raw",te.encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function sEncrypt(pass,text){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await derive(pass,salt);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,te.encode(text)));
+  const out=new Uint8Array(28+ct.length);out.set(salt,0);out.set(iv,16);out.set(ct,28);
+  return toB64(out);
+}
+async function sDecrypt(pass,b64){
+  const d=fromB64(b64);if(d.length<45)throw new Error("short");
+  const k=await derive(pass,d.slice(0,16));
+  return td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(16,28)},k,d.slice(28)));
+}
+async function sRun(){
+  const my=++sTicket;
+  if(sMode==="enc"){
+    if(!sKey.value||!sPlain.value){sCipher.value="";say(sSt,sKey.value?"":"Wpisz klucz.");return}
+    say(sSt,"Szyfruję…");
+    try{const r=await sEncrypt(sKey.value,sPlain.value);if(my!==sTicket)return;sCipher.value=r;say(sSt,"Zaszyfrowano.","ok")}
+    catch(e){if(my===sTicket)say(sSt,"Błąd szyfrowania.","err")}
+  }else{
+    if(!sKey.value||!sCipher.value.trim()){sPlain.value="";say(sSt,sKey.value?"":"Wpisz klucz.");return}
+    say(sSt,"Odszyfrowuję…");
+    try{const r=await sDecrypt(sKey.value,sCipher.value);if(my!==sTicket)return;sPlain.value=r;say(sSt,"Odszyfrowano.","ok")}
+    catch(e){if(my===sTicket){sPlain.value="";say(sSt,"Nie udało się odszyfrować: zły klucz albo uszkodzony szyfrogram.","err")}}
+  }
+}
+const sLater=()=>{clearTimeout(sTimer);sTimer=setTimeout(sRun,250)};
+sPlain.addEventListener("input",()=>{sMode="enc";sLater()});
+sCipher.addEventListener("input",()=>{sMode="dec";sLater()});
+sKey.addEventListener("input",sLater);
+$("s-show").addEventListener("change",e=>{sKey.type=e.target.checked?"text":"password"});
+
+/* ---------- Asymetryczne ---------- */
+const aSt=$("a-st"),rsa={name:"RSA-OAEP",hash:"SHA-256"};
+$("a-gen").addEventListener("click",async()=>{
+  say(aSt,"Generuję klucze…");
+  try{
+    const kp=await crypto.subtle.generateKey({name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["encrypt","decrypt"]);
+    $("a-pub").value=toB64(await crypto.subtle.exportKey("spki",kp.publicKey));
+    $("a-priv").value=toB64(await crypto.subtle.exportKey("pkcs8",kp.privateKey));
+    say(aSt,"Wygenerowano parę kluczy.","ok");
+  }catch(e){say(aSt,"Nie udało się wygenerować kluczy.","err")}
+});
+$("a-enc").addEventListener("click",async()=>{
+  const pub=$("a-pub").value.trim(),txt=$("a-plain").value;
+  if(!pub||!txt){say(aSt,"Potrzebny klucz publiczny i tekst jawny.","err");return}
+  const bytes=te.encode(txt);
+  if(bytes.length>190){say(aSt,"Tekst jest za długi dla RSA (maks. 190 bajtów).","err");return}
+  try{
+    const k=await crypto.subtle.importKey("spki",fromB64(pub),rsa,false,["encrypt"]);
+    $("a-cipher").value=toB64(await crypto.subtle.encrypt({name:"RSA-OAEP"},k,bytes));
+    say(aSt,"Zaszyfrowano.","ok");
+  }catch(e){say(aSt,"Nieprawidłowy klucz publiczny.","err")}
+});
+$("a-dec").addEventListener("click",async()=>{
+  const priv=$("a-priv").value.trim(),ct=$("a-cipher").value.trim();
+  if(!priv||!ct){say(aSt,"Potrzebny klucz prywatny i szyfrogram.","err");return}
+  try{
+    const k=await crypto.subtle.importKey("pkcs8",fromB64(priv),rsa,false,["decrypt"]);
+    $("a-plain").value=td.decode(await crypto.subtle.decrypt({name:"RSA-OAEP"},k,fromB64(ct)));
+    say(aSt,"Odszyfrowano.","ok");
+  }catch(e){say(aSt,"Nie udało się odszyfrować: zły klucz prywatny albo uszkodzony szyfrogram.","err")}
+});
+
+/* ---------- Haszowanie ---------- */
+async function hRun(){
+  const t=$("h-text").value;
+  if(!t){$("h-out").value="";return}
+  const d=new Uint8Array(await crypto.subtle.digest($("h-algo").value,te.encode(t)));
+  $("h-out").value=Array.from(d,x=>x.toString(16).padStart(2,"0")).join("");
+}
+$("h-text").addEventListener("input",hRun);
+$("h-algo").addEventListener("change",hRun);
+
+/* ---------- GADERYPOLUKI ---------- */
+const gKey=$("g-key"),gPlain=$("g-plain"),gCipher=$("g-cipher"),gSt=$("g-st");
+let gMode="enc",gTimer=null;
+const DEFAULT_KEY="GA-DE-RY-PO-LU-KI";
+function parseKey(raw){
+  const letters=raw.toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ]/g,"");
+  if(letters.length!==12)return null;
+  const seen=new Set();
+  for(const ch of letters){if(seen.has(ch))return null;seen.add(ch)}
+  const map={};
+  for(let i=0;i<12;i+=2){map[letters[i]]=letters[i+1];map[letters[i+1]]=letters[i]}
+  return map;
+}
+function gApply(text,map){
+  return text.split("").map(ch=>{
+    const up=ch.toUpperCase();
+    if(map[up]){return ch===up?map[up]:map[up].toLowerCase()}
+    return ch;
+  }).join("");
+}
+function gRun(){
+  const map=parseKey(gKey.value);
+  if(!map){
+    say(gSt,"Błędny klucz: potrzebne dokładnie 6 par (12 różnych liter), bez powtórzeń.","err");
+    return;
+  }
+  say(gSt,"Klucz poprawny.","ok");
+  if(gMode==="enc"){gCipher.value=gApply(gPlain.value,map)}
+  else{gPlain.value=gApply(gCipher.value,map)}
+}
+const gLater=()=>{clearTimeout(gTimer);gTimer=setTimeout(gRun,200)};
+gPlain.addEventListener("input",()=>{gMode="enc";gLater()});
+gCipher.addEventListener("input",()=>{gMode="dec";gLater()});
+gKey.addEventListener("input",()=>{gMode="enc";gLater()});
+$("g-reset").addEventListener("click",()=>{gKey.value=DEFAULT_KEY;gMode="enc";gRun()});
+gRun();
+
+/* ---------- Szachownica Polibiusza ---------- */
+const pKey=$("p-key"),pPlain=$("p-plain"),pCipher=$("p-cipher"),pSt=$("p-st");
+let pMode="enc",pTimer=null;
+function polyAlphabet(keyword){
+  const base="ABCDEFGHIKLMNOPQRSTUVWXYZ"; // 25 letters, I/J merged
+  const clean=(keyword||"").toUpperCase().replace(/J/g,"I").replace(/[^A-Z]/g,"");
+  let order="";
+  for(const ch of clean){if(!order.includes(ch))order+=ch}
+  for(const ch of base){if(!order.includes(ch))order+=ch}
+  return order;
+}
+function polyEncrypt(text,alpha){
+  const out=[];
+  for(const ch of text.toUpperCase().replace(/J/g,"I")){
+    const idx=alpha.indexOf(ch);
+    if(idx<0)continue;
+    out.push(String(Math.floor(idx/5)+1)+String(idx%5+1));
+  }
+  return out.join(" ");
+}
+function polyDecrypt(text,alpha){
+  const digits=(text.match(/\d/g)||[]).join("");
+  let out="";
+  for(let i=0;i+1<digits.length;i+=2){
+    const r=Number(digits[i])-1,c=Number(digits[i+1])-1;
+    if(r<0||r>4||c<0||c>4)continue;
+    out+=alpha[r*5+c];
+  }
+  return out;
+}
+function pRun(){
+  const alpha=polyAlphabet(pKey.value);
+  say(pSt,pKey.value.trim()?"Zastosowano słowo klucz.":"Alfabet standardowy (bez klucza).","ok");
+  if(pMode==="enc"){pCipher.value=polyEncrypt(pPlain.value,alpha)}
+  else{pPlain.value=polyDecrypt(pCipher.value,alpha)}
+}
+const pLater=()=>{clearTimeout(pTimer);pTimer=setTimeout(pRun,200)};
+pPlain.addEventListener("input",()=>{pMode="enc";pLater()});
+pCipher.addEventListener("input",()=>{pMode="dec";pLater()});
+pKey.addEventListener("input",()=>{pLater()});
+$("p-reset").addEventListener("click",()=>{pKey.value="";pRun()});
+pRun();
+
+/* ---------- Alfabet Morse'a ---------- */
+const MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+"0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-","&":".-...",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-","\"":".-..-.","$":"...-..-","@":".--.-."};
+const MORSE_REV={};for(const k in MORSE)MORSE_REV[MORSE[k]]=k;
+const mPlain=$("m-plain"),mMorse=$("m-morse"),mSt=$("m-st"),mWpm=$("m-wpm"),mWpmVal=$("m-wpm-val");
+let mMode="enc",mTimer=null;
+function textToMorse(text){
+  return text.toUpperCase().split(/(\s+)/).map(word=>{
+    if(/^\s+$/.test(word))return null;
+    return word.split("").map(ch=>MORSE[ch]||"").filter(Boolean).join(" ");
+  }).filter(w=>w!==null&&w!=="").join(" / ");
+}
+function morseToText(code){
+  return code.trim().split("/").map(word=>
+    word.trim().split(/\s+/).map(sym=>MORSE_REV[sym]||"").join("")
+  ).join(" ");
+}
+function mRun(){
+  if(mMode==="enc"){mMorse.value=textToMorse(mPlain.value)}
+  else{mPlain.value=morseToText(mMorse.value)}
+}
+const mLater=()=>{clearTimeout(mTimer);mTimer=setTimeout(mRun,200)};
+mPlain.addEventListener("input",()=>{mMode="enc";mLater()});
+mMorse.addEventListener("input",()=>{mMode="dec";mLater()});
+
+let audioCtx=null,mStopFlag=false;
+function getWpm(){
+  let v=parseInt(mWpm.value,10);
+  if(!v||v<5)v=5;if(v>40)v=40;
+  return v;
+}
+mWpm.addEventListener("input",()=>{mWpmVal.textContent=getWpm()});
+function beep(ctx,start,dur){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.value=600;osc.type="sine";
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(0.3,start+0.005);
+  gain.gain.setValueAtTime(0.3,start+dur-0.005);
+  gain.gain.linearRampToValueAtTime(0,start+dur);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(start);osc.stop(start+dur+0.01);
+}
+$("m-play").addEventListener("click",async()=>{
+  const code=mMode==="dec"?mMorse.value:textToMorse(mPlain.value);
+  if(!code.trim()){say(mSt,"Brak kodu do odtworzenia.","err");return}
+  mStopFlag=false;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")await audioCtx.resume();
+  }catch(e){say(mSt,"Dźwięk nie jest dostępny w tej przeglądarce.","err");return}
+  const unit=1.2/getWpm();
+  let t=audioCtx.currentTime+0.1;
+  say(mSt,"Odtwarzam…","ok");
+  for(const ch of code){
+    if(mStopFlag)break;
+    if(ch===".") {beep(audioCtx,t,unit);t+=unit*2}
+    else if(ch==="-"){beep(audioCtx,t,unit*3);t+=unit*4}
+    else if(ch===" "){t+=unit*2}
+    else if(ch==="/"){t+=unit*4}
+  }
+  setTimeout(()=>{if(!mStopFlag)say(mSt,"Zakończono.","ok")},Math.max(0,(t-audioCtx.currentTime)*1000));
+});
+$("m-stop").addEventListener("click",()=>{
+  mStopFlag=true;
+  if(audioCtx){audioCtx.close();audioCtx=null}
+  say(mSt,"Zatrzymano.");
+});
+
+/* ---------- Szyfr Cezara ---------- */
+const cKey=$("c-key"),cKeyVal=$("c-key-val"),cPlain=$("c-plain"),cCipher=$("c-cipher"),cSt=$("c-st");
+let cMode="enc",cTimer=null;
+function getShift(){
+  let v=parseInt(cKey.value,10);
+  if(isNaN(v))return null;
+  v=((v-1)%26+26)%26+1; // normalize to 1-26
+  return v;
+}
+function caesarShift(text,shift){
+  return text.split("").map(ch=>{
+    const code=ch.charCodeAt(0);
+    if(code>=65&&code<=90)return String.fromCharCode((code-65+shift)%26+65);
+    if(code>=97&&code<=122)return String.fromCharCode((code-97+shift)%26+97);
+    return ch;
+  }).join("");
+}
+function cRun(){
+  const raw=parseInt(cKey.value,10);
+  if(isNaN(raw)||cKey.value.trim()===""){
+    say(cSt,"Wpisz klucz: liczbę od 1 do 26.","err");
+    return;
+  }
+  const shift=getShift();
+  cKeyVal.textContent=shift;
+  say(cSt,"Klucz: "+shift+".","ok");
+  if(cMode==="enc"){cCipher.value=caesarShift(cPlain.value,shift)}
+  else{cPlain.value=caesarShift(cCipher.value,26-shift)}
+}
+const cLater=()=>{clearTimeout(cTimer);cTimer=setTimeout(cRun,200)};
+cPlain.addEventListener("input",()=>{cMode="enc";cLater()});
+cCipher.addEventListener("input",()=>{cMode="dec";cLater()});
+cKey.addEventListener("input",()=>{cLater()});
+cRun();
+
+/* ---------- Nietypowa czcionka (symbole) ---------- */
+const SYMS=["✦","◆","★","▲","●","■","▼","♦","♣","♠","♥","☀","☂","☃","☄","☎","☕","☺","☻","☹","⚡","⚓","✈","✉","✂","✎"];
+const LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const L2S={},S2L={};
+LETTERS.forEach((l,i)=>{L2S[l]=SYMS[i];S2L[SYMS[i]]=l});
+$("k-table").textContent=LETTERS.map(l=>l+L2S[l]).join("  ");
+function toSymbols(text){
+  return text.toUpperCase().split("").map(ch=>L2S[ch]!==undefined?L2S[ch]:ch).join("");
+}
+function fromSymbols(text){
+  return text.split("").map(ch=>S2L[ch]!==undefined?S2L[ch]:ch).join("");
+}
+const kPlain=$("k-plain"),kCipher=$("k-cipher");
+let kMode="enc",kTimer=null;
+function kRun(){
+  if(kMode==="enc"){kCipher.value=toSymbols(kPlain.value)}
+  else{kPlain.value=fromSymbols(kCipher.value)}
+}
+const kLater=()=>{clearTimeout(kTimer);kTimer=setTimeout(kRun,200)};
+kPlain.addEventListener("input",()=>{kMode="enc";kLater()});
+kCipher.addEventListener("input",()=>{kMode="dec";kLater()});
+
+/* ---------- Szyfr ułamkowy ---------- */
+const FRAC_ROWS=["ABCDE","FGHIJ","KLMNO","PQRST","UVWXYZ"];
+const FRAC_OPS=["+","−","×"];
+function letterToFraction(letter){
+  for(let r=0;r<FRAC_ROWS.length;r++){
+    const idx=FRAC_ROWS[r].indexOf(letter);
+    if(idx>=0)return (idx+1)+"/"+(r+1);
+  }
+  return null;
+}
+function fractionToLetter(col,row){
+  if(row<1||row>FRAC_ROWS.length)return null;
+  const grp=FRAC_ROWS[row-1];
+  if(col<1||col>grp.length)return null;
+  return grp[col-1];
+}
+function textToFractions(text){
+  const letters=text.toUpperCase().split("").filter(ch=>/[A-Z]/.test(ch));
+  let out="";
+  letters.forEach((l,i)=>{
+    const f=letterToFraction(l);
+    if(f===null)return;
+    if(out)out+=" "+FRAC_OPS[Math.floor(Math.random()*FRAC_OPS.length)]+" ";
+    out+=f;
+  });
+  return out;
+}
+function fractionsToText(text){
+  const re=/(\d+)\s*\/\s*(\d+)/g;let m,out="";
+  while((m=re.exec(text))){
+    const l=fractionToLetter(parseInt(m[1],10),parseInt(m[2],10));
+    out+=l||"?";
+  }
+  return out;
+}
+const uPlain=$("u-plain"),uCipher=$("u-cipher"),uSt=$("u-st");
+let uMode="enc",uTimer=null;
+function uRun(){
+  if(uMode==="enc"){uCipher.value=textToFractions(uPlain.value)}
+  else{uCipher.value=uCipher.value;uPlain.value=fractionsToText(uCipher.value)}
+  say(uSt,"");
+}
+const uLater=()=>{clearTimeout(uTimer);uTimer=setTimeout(uRun,200)};
+uPlain.addEventListener("input",()=>{uMode="enc";uLater()});
+uCipher.addEventListener("input",()=>{uMode="dec";uLater()});
+
+/* ---------- Szyfr zegarowy ---------- */
+function letterToHour(letter){const idx=LETTERS.indexOf(letter);return idx>=0?idx+1:null}
+function hourToLetter(h){if(h<1||h>26)return null;return LETTERS[h-1]}
+function textToClocks(text){
+  const letters=text.toUpperCase().split("").filter(ch=>/[A-Z]/.test(ch));
+  return letters.map(l=>{
+    const h=letterToHour(l),mm=Math.floor(Math.random()*60);
+    return h+":"+String(mm).padStart(2,"0");
+  }).join(", ");
+}
+function clocksToText(text){
+  const re=/(\d{1,2})\s*:\s*(\d{1,2})/g;let m,out="";
+  while((m=re.exec(text))){out+=hourToLetter(parseInt(m[1],10))||"?"}
+  return out;
+}
+function makeClockEl(h,mm){
+  const wrap=document.createElement("div");
+  wrap.style.textAlign="center";
+  const hourOnFace=(h-1)%12;
+  const hourAngle=hourOnFace*30+mm*0.5,minAngle=mm*6;
+  const color=h>12?"var(--ok)":"var(--accent)";
+  let ticks="";
+  for(let i=0;i<12;i++){
+    const a=i*30*Math.PI/180;
+    const x1=27+21*Math.sin(a),y1=27-21*Math.cos(a),x2=27+25*Math.sin(a),y2=27-25*Math.cos(a);
+    ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="1"/>`;
+  }
+  const hx=27+13*Math.sin(hourAngle*Math.PI/180),hy=27-13*Math.cos(hourAngle*Math.PI/180);
+  const mx=27+19*Math.sin(minAngle*Math.PI/180),my=27-19*Math.cos(minAngle*Math.PI/180);
+  wrap.innerHTML=`<svg width="54" height="54" viewBox="0 0 54 54">
+    <circle cx="27" cy="27" r="25" fill="none" stroke="var(--border)" stroke-width="2"/>
+    ${ticks}
+    <line x1="27" y1="27" x2="${mx}" y2="${my}" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="27" y1="27" x2="${hx}" y2="${hy}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="27" cy="27" r="2" fill="${color}"/>
+  </svg><div class="mono" style="font-size:.75rem;color:var(--muted)">${h}:${String(mm).padStart(2,"0")}</div>`;
+  return wrap;
+}
+function renderClocks(text){
+  const box=$("z-clocks");box.innerHTML="";
+  const re=/(\d{1,2})\s*:\s*(\d{1,2})/g;let m;
+  while((m=re.exec(text))){
+    const h=parseInt(m[1],10),mm=parseInt(m[2],10);
+    if(h>=1&&h<=26)box.appendChild(makeClockEl(h,mm));
+  }
+}
+const zPlain=$("z-plain"),zCipher=$("z-cipher"),zSt=$("z-st");
+let zMode="enc",zTimer=null;
+function zRun(){
+  if(zMode==="enc"){zCipher.value=textToClocks(zPlain.value)}
+  else{zPlain.value=clocksToText(zCipher.value)}
+  renderClocks(zCipher.value);
+  say(zSt,"");
+}
+const zLater=()=>{clearTimeout(zTimer);zTimer=setTimeout(zRun,200)};
+zPlain.addEventListener("input",()=>{zMode="enc";zLater()});
+zCipher.addEventListener("input",()=>{zMode="dec";zLater()});
+
+/* ---------- Szyfr spiralowy ---------- */
+function spiralOuterIn(n){
+  const path=[];let top=0,bottom=n-1,left=0,right=n-1;
+  while(top<=bottom&&left<=right){
+    for(let c=left;c<=right;c++)path.push([top,c]);
+    top++;
+    for(let r=top;r<=bottom;r++)path.push([r,right]);
+    right--;
+    if(top<=bottom){for(let c=right;c>=left;c--)path.push([bottom,c]);bottom--}
+    if(left<=right){for(let r=bottom;r>=top;r--)path.push([r,left]);left++}
+  }
+  return path;
+}
+function spiralCenterOut(n){return spiralOuterIn(n).reverse()}
+function spiralEncrypt(text){
+  const clean=text.toUpperCase().replace(/[^A-Z]/g,"");
+  if(!clean)return{grid:"",n:0,added:0};
+  const n=Math.ceil(Math.sqrt(clean.length)),total=n*n,added=total-clean.length;
+  let padded=clean;
+  for(let i=0;i<added;i++)padded+=LETTERS[Math.floor(Math.random()*26)];
+  const path=spiralCenterOut(n);
+  const grid=Array.from({length:n},()=>Array(n).fill(""));
+  for(let i=0;i<total;i++){const[r,c]=path[i];grid[r][c]=padded[i]}
+  return{grid:grid.map(row=>row.join(" ")).join("\n"),n,added};
+}
+function spiralDecrypt(text){
+  const clean=text.toUpperCase().replace(/[^A-Z]/g,"");
+  const n=Math.round(Math.sqrt(clean.length));
+  if(n<1||n*n!==clean.length)return null;
+  const grid=[];let idx=0;
+  for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++)row.push(clean[idx++]);grid.push(row)}
+  const path=spiralCenterOut(n);let out="";
+  for(const[r,c]of path)out+=grid[r][c];
+  return out;
+}
+const spPlain=$("sp-plain"),spCipher=$("sp-cipher"),spSt=$("sp-st");
+let spMode="enc",spTimer=null;
+function spRun(){
+  if(spMode==="enc"){
+    const res=spiralEncrypt(spPlain.value);
+    spCipher.value=res.grid;
+    say(spSt,res.n?("Siatka "+res.n+"×"+res.n+" ("+(res.n*res.n)+" liter, w tym "+res.added+" losowych wypełniających)."):"","ok");
+  }else{
+    const res=spiralDecrypt(spCipher.value);
+    if(res===null){say(spSt,"Aby odszyfrować, wklej siatkę liter o długości będącej kwadratem liczby całkowitej (np. 16, 25, 36).","err")}
+    else{spPlain.value=res;say(spSt,"Odszyfrowano (końcowe znaki mogą być losowym wypełnieniem).","ok")}
+  }
+}
+const spLater=()=>{clearTimeout(spTimer);spTimer=setTimeout(spRun,200)};
+spPlain.addEventListener("input",()=>{spMode="enc";spLater()});
+spCipher.addEventListener("input",()=>{spMode="dec";spLater()});
+
+/* ---------- Kod binarny ---------- */
+function textToBinary(text){
+  const bytes=te.encode(text);
+  return Array.from(bytes,b=>b.toString(2).padStart(8,"0")).join(" ");
+}
+function binaryToText(text){
+  const bits=text.replace(/[^01]/g,"");
+  if(bits.length===0)return{text:""};
+  if(bits.length%8!==0)return{error:"Liczba bitów (0 i 1) musi być wielokrotnością 8."};
+  const bytes=[];
+  for(let i=0;i<bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));
+  try{return{text:td.decode(new Uint8Array(bytes),{fatal:true})}}
+  catch(e){return{error:"To nie jest poprawny kod binarny tekstu (uszkodzone bajty UTF-8)."}}
+}
+const bPlain=$("b-plain"),bCipher=$("b-cipher"),bSt=$("b-st");
+let bMode="enc",bTimer=null;
+function bRun(){
+  if(bMode==="enc"){
+    bCipher.value=textToBinary(bPlain.value);say(bSt,"");
+  }else{
+    const r=binaryToText(bCipher.value);
+    if(r.error){say(bSt,r.error,"err")}
+    else{bPlain.value=r.text;say(bSt,"")}
+  }
+}
+const bLater=()=>{clearTimeout(bTimer);bTimer=setTimeout(bRun,200)};
+bPlain.addEventListener("input",()=>{bMode="enc";bLater()});
+bCipher.addEventListener("input",()=>{bMode="dec";bLater()});
+</script>
+</body>
+</html>
