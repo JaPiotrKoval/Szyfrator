@@ -58,6 +58,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#zegarowy"><b>🕐 Szyfr zegarowy</b><span>Litery jako godziny, z animowanymi tarczami zegara.</span></a>
     <a class="card" href="#spirala"><b>🌀 Szyfr spiralowy</b><span>Tekst zapisany po spirali w kwadratowej siatce liter.</span></a>
     <a class="card" href="#binarny"><b>💻 Kod binarny</b><span>Zamiana tekstu na ciąg zer i jedynek (i z powrotem).</span></a>
+    <a class="card" href="#wlasny"><b>🧮 Twój szyfr: licznik jedynek</b><span>Liczba jedynek w bajcie + ich pozycje, żeby dało się odszyfrować.</span></a>
   </div>
 </section>
 
@@ -299,11 +300,26 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   <p class="hint">Polskie znaki (ą, ę, ż…) zajmują 2 bajty (16 bitów) w kodowaniu UTF-8, więc nie dziw się dłuższym ciągom.</p>
 </section>
 
+<section id="v-wlasny" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🧮 Szyfr binarno-pozycyjny</h2>
+  <div class="box">
+    <div class="row"><label for="w-plain">Tekst jawny</label><button type="button" data-copy="w-plain">Kopiuj</button></div>
+    <textarea id="w-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="w-cipher">Zaszyfrowany (liczba jedynek : pozycje)</label><button type="button" data-copy="w-cipher">Kopiuj</button></div>
+    <textarea id="w-cipher" class="mono" placeholder="np. 4:2,5,7,8 5:2,5,6,7,8 3:2,4,6 — albo wklej taki kod, żeby go odczytać"></textarea>
+  </div>
+  <div class="st" id="w-st"></div>
+  <p class="hint">Format dla każdego znaku: liczba jedynek w bajcie, dwukropek, pozycje tych jedynek (1 = najstarszy bit). Działa dla każdego znaku, tak jak kod binarny.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny","wlasny"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -787,6 +803,54 @@ function bRun(){
 const bLater=()=>{clearTimeout(bTimer);bTimer=setTimeout(bRun,200)};
 bPlain.addEventListener("input",()=>{bMode="enc";bLater()});
 bCipher.addEventListener("input",()=>{bMode="dec";bLater()});
+
+/* ---------- Twój szyfr: licznik jedynek ---------- */
+function byteToOnesCode(b){
+  const bits=b.toString(2).padStart(8,"0");
+  const positions=[];
+  for(let i=0;i<8;i++)if(bits[i]==="1")positions.push(i+1);
+  return positions.length+":"+positions.join(",");
+}
+function onesCodeToByte(tok){
+  const m=tok.match(/^(\d+):([\d,]*)$/);
+  if(!m)return null;
+  const count=parseInt(m[1],10);
+  const positions=m[2]?m[2].split(",").filter(Boolean).map(Number):[];
+  if(positions.length!==count)return null;
+  const bits=new Array(8).fill("0");
+  for(const p of positions){if(p<1||p>8)return null;bits[p-1]="1"}
+  return parseInt(bits.join(""),2);
+}
+function textToOnesCodes(text){
+  const bytes=te.encode(text);
+  return Array.from(bytes,byteToOnesCode).join(" ");
+}
+function onesCodesToText(text){
+  const tokens=text.trim().split(/\s+/).filter(Boolean);
+  if(tokens.length===0)return{text:""};
+  const bytes=[];
+  for(const tok of tokens){
+    const b=onesCodeToByte(tok);
+    if(b===null)return{error:"Nieprawidłowy fragment kodu: \""+tok+"\". Oczekiwany format to np. 4:2,5,7,8."};
+    bytes.push(b);
+  }
+  try{return{text:td.decode(new Uint8Array(bytes),{fatal:true})}}
+  catch(e){return{error:"Kod wygląda poprawnie, ale nie da się go odczytać jako tekst (uszkodzone bajty UTF-8)."}}
+}
+const wPlain=$("w-plain"),wCipher=$("w-cipher"),wSt=$("w-st");
+let wMode="enc",wTimer=null;
+function wRun(){
+  if(wMode==="enc"){
+    wCipher.value=textToOnesCodes(wPlain.value);say(wSt,"");
+  }else{
+    const r=onesCodesToText(wCipher.value);
+    if(r.error){say(wSt,r.error,"err")}
+    else{wPlain.value=r.text;say(wSt,"")}
+  }
+}
+const wLater=()=>{clearTimeout(wTimer);wTimer=setTimeout(wRun,200)};
+wPlain.addEventListener("input",()=>{wMode="enc";wLater()});
+wCipher.addEventListener("input",()=>{wMode="dec";wLater()});
 </script>
 </body>
 </html>
