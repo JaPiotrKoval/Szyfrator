@@ -59,6 +59,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#spirala"><b>🌀 Szyfr spiralowy</b><span>Tekst zapisany po spirali w kwadratowej siatce liter.</span></a>
     <a class="card" href="#binarny"><b>💻 Kod binarny</b><span>Zamiana tekstu na ciąg zer i jedynek (i z powrotem).</span></a>
     <a class="card" href="#wlasny"><b>🧮 Szyfr binarno-pozycyjny</b><span>Liczba jedynek w bajcie + ich pozycje, żeby dało się odszyfrować.</span></a>
+    <a class="card" href="#roznicowy"><b>🔀 Szyfr różnicowy</b><span>Pierwsza litera to klucz, dalej same różnice między literami.</span></a>
   </div>
 </section>
 
@@ -316,11 +317,27 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   <p class="hint">Format dla każdego znaku: liczba jedynek w bajcie, dwukropek, pozycje tych jedynek (1 = najstarszy bit). Działa dla każdego znaku, tak jak kod binarny.</p>
 </section>
 
+<section id="v-roznicowy" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🔀 Szyfr różnicowy</h2>
+  <p class="sub">Pierwsza litera każdego słowa to klucz i zostaje bez zmian. Każda kolejna litera zapisana jest jako różnica (ze znakiem, od −13 do +13) względem poprzedniej. Każde słowo liczy się od nowa.</p>
+  <div class="box">
+    <div class="row"><label for="r-plain">Tekst jawny</label><button type="button" data-copy="r-plain">Kopiuj</button></div>
+    <textarea id="r-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="r-cipher">Zaszyfrowany (klucz: różnice)</label><button type="button" data-copy="r-cipher">Kopiuj</button></div>
+    <textarea id="r-cipher" class="mono" placeholder="np. K: +4 +5 / P: -7 -4 -12 — albo wklej taki kod, żeby go odczytać"></textarea>
+  </div>
+  <div class="st" id="r-st"></div>
+  <p class="hint">Obsługiwane są litery A–Z, inne znaki w słowie są pomijane. Słowa oddziela się znakiem „/”.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny","wlasny"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny","wlasny","roznicowy"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -852,6 +869,61 @@ function wRun(){
 const wLater=()=>{clearTimeout(wTimer);wTimer=setTimeout(wRun,200)};
 wPlain.addEventListener("input",()=>{wMode="enc";wLater()});
 wCipher.addEventListener("input",()=>{wMode="dec";wLater()});
+
+/* ---------- Szyfr różnicowy ---------- */
+function wordToDiffs(word){
+  const letters=word.toUpperCase().split("").filter(ch=>/[A-Z]/.test(ch));
+  if(letters.length===0)return null;
+  const key=letters[0];
+  const diffs=[];
+  for(let i=1;i<letters.length;i++){
+    const a=letters[i-1].charCodeAt(0)-65,b=letters[i].charCodeAt(0)-65;
+    let d=((b-a+13)%26+26)%26-13;
+    diffs.push(d);
+  }
+  return key+": "+diffs.map(d=>(d>=0?"+":"")+d).join(" ");
+}
+function textToDiffCipher(text){
+  const words=text.trim().split(/\s+/).filter(Boolean);
+  return words.map(wordToDiffs).filter(Boolean).join(" / ");
+}
+function diffsToWord(chunk){
+  const m=chunk.trim().match(/^([A-Za-z])\s*:\s*((?:[+-]?\d+\s*)*)$/);
+  if(!m)return null;
+  let code=m[1].toUpperCase().charCodeAt(0)-65;
+  let out=m[1].toUpperCase();
+  const nums=m[2].match(/[+-]?\d+/g)||[];
+  for(const n of nums){
+    code=((code+parseInt(n,10))%26+26)%26;
+    out+=String.fromCharCode(65+code);
+  }
+  return out;
+}
+function diffCipherToText(text){
+  const chunks=text.split("/").map(s=>s.trim()).filter(Boolean);
+  if(chunks.length===0)return{text:""};
+  const words=[];
+  for(const c of chunks){
+    const w=diffsToWord(c);
+    if(w===null)return{error:"Nieprawid\u0142owy fragment: \""+c+"\". Oczekiwany format to np. K: +4 +5."};
+    words.push(w);
+  }
+  return{text:words.join(" ")};
+}
+const rPlain=$("r-plain"),rCipher=$("r-cipher"),rSt=$("r-st");
+let rMode="enc",rTimer=null;
+function rRun(){
+  if(rMode==="enc"){
+    rCipher.value=textToDiffCipher(rPlain.value);say(rSt,"");
+  }else{
+    const res=diffCipherToText(rCipher.value);
+    if(res.error){say(rSt,res.error,"err")}
+    else{rPlain.value=res.text;say(rSt,"")}
+  }
+}
+const rLater=()=>{clearTimeout(rTimer);rTimer=setTimeout(rRun,200)};
+rPlain.addEventListener("input",()=>{rMode="enc";rLater()});
+rCipher.addEventListener("input",()=>{rMode="dec";rLater()});
 </script>
 </body>
 </html>
