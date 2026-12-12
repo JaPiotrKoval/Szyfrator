@@ -58,7 +58,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#zegarowy"><b>🕐 Szyfr zegarowy</b><span>Litery jako godziny, z animowanymi tarczami zegara.</span></a>
     <a class="card" href="#spirala"><b>🌀 Szyfr spiralowy</b><span>Tekst zapisany po spirali w kwadratowej siatce liter.</span></a>
     <a class="card" href="#binarny"><b>💻 Kod binarny</b><span>Zamiana tekstu na ciąg zer i jedynek (i z powrotem).</span></a>
-    <a class="card" href="#wlasny"><b>🧮 Twój szyfr: licznik jedynek</b><span>Liczba jedynek w bajcie + ich pozycje, żeby dało się odszyfrować.</span></a>
+    <a class="card" href="#wlasny"><b>🧮 Szyfr binarno-pozycyjny</b><span>Liczba jedynek w bajcie + ich pozycje, żeby dało się odszyfrować.</span></a>
   </div>
 </section>
 
@@ -303,6 +303,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
 <section id="v-wlasny" hidden>
   <a class="back" href="#">← Menu</a>
   <h2>🧮 Szyfr binarno-pozycyjny</h2>
+  <p class="sub">Zamieniamy znak na kod binarny i liczymy jedynki — dokładnie jak wymyśliłeś. Sam licznik gubi informację (różne litery mogą mieć tyle samo jedynek), więc dopisujemy też, na których miejscach (1–8) te jedynki się znajdują. Dzięki temu da się to jednoznacznie odszyfrować.</p>
   <div class="box">
     <div class="row"><label for="w-plain">Tekst jawny</label><button type="button" data-copy="w-plain">Kopiuj</button></div>
     <textarea id="w-plain" placeholder="Wpisz tekst…"></textarea>
