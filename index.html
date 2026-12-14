@@ -45,6 +45,8 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
 <section id="v-menu">
   <h1>🔐 Szyfrator</h1>
   <p class="sub">Wybierz rodzaj narzędzia. Wszystko działa w Twojej przeglądarce i nic nie jest nigdzie wysyłane.</p>
+  <div class="btns"><button id="dl-page" type="button">⬇️ Pobierz tę stronę (wersja beta)</button></div>
+  <div class="st" id="dl-st"></div>
   <div class="grid">
     <a class="card" href="#symetryczne"><b>🔑 Szyfrowanie symetryczne</b><span>Jeden klucz do szyfrowania i odszyfrowania (AES-256).</span></a>
     <a class="card" href="#asymetryczne"><b>🗝️ Szyfrowanie asymetryczne</b><span>Para kluczy: publiczny szyfruje, prywatny odszyfrowuje (RSA).</span></a>
@@ -924,6 +926,21 @@ function rRun(){
 const rLater=()=>{clearTimeout(rTimer);rTimer=setTimeout(rRun,200)};
 rPlain.addEventListener("input",()=>{rMode="enc";rLater()});
 rCipher.addEventListener("input",()=>{rMode="dec";rLater()});
+
+/* ---------- Pobieranie strony (beta) ---------- */
+$("dl-page").addEventListener("click",async()=>{
+  const st=$("dl-st");
+  st.textContent="Przygotowuj\u0119 plik\u2026";st.className="st";
+  try{
+    const downloads=window.claude?await claude.use("downloads"):null;
+    if(!downloads){st.textContent="Pobieranie nie jest tu dost\u0119pne. Spr\u00f3buj pobra\u0107 plik bezpo\u015brednio z Claude.";st.className="st err";return}
+    const html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+    await downloads.save({filename:"szyfrator.html",data:html});
+    st.textContent="Gotowe \u2014 plik powinien si\u0119 pobra\u0107 (wersja beta, mo\u017ce czasem nie zadzia\u0142a\u0107).";st.className="st ok";
+  }catch(e){
+    st.textContent="Nie uda\u0142o si\u0119 pobra\u0107 pliku (wersja beta).";st.className="st err";
+  }
+});
 </script>
 </body>
 </html>
