@@ -931,12 +931,23 @@ rCipher.addEventListener("input",()=>{rMode="dec";rLater()});
 $("dl-page").addEventListener("click",async()=>{
   const st=$("dl-st");
   st.textContent="Przygotowuj\u0119 plik\u2026";st.className="st";
+  const html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
   try{
     const downloads=window.claude?await claude.use("downloads"):null;
-    if(!downloads){st.textContent="Pobieranie nie jest tu dost\u0119pne. Spr\u00f3buj pobra\u0107 plik bezpo\u015brednio z Claude.";st.className="st err";return}
-    const html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
-    await downloads.save({filename:"szyfrator.html",data:html});
-    st.textContent="Gotowe \u2014 plik powinien si\u0119 pobra\u0107 (wersja beta, mo\u017ce czasem nie zadzia\u0142a\u0107).";st.className="st ok";
+    if(downloads){
+      await downloads.save({filename:"szyfrator.html",data:html});
+      st.textContent="Gotowe \u2014 plik powinien si\u0119 pobra\u0107 (wersja beta).";st.className="st ok";
+      return;
+    }
+  }catch(e){}
+  try{
+    const blob=new Blob([html],{type:"text/html"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download="szyfrator.html";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    st.textContent="Gotowe \u2014 plik powinien si\u0119 pobra\u0107 (wersja beta).";st.className="st ok";
   }catch(e){
     st.textContent="Nie uda\u0142o si\u0119 pobra\u0107 pliku (wersja beta).";st.className="st err";
   }
