@@ -1032,7 +1032,7 @@ $("dl-page").addEventListener("click",async()=>{
 
 /* ---------- Zabawna ikonka ---------- */
 const funIcon=$("fun-icon"),funOverlay=$("fun-overlay"),funFill=$("fun-bar-fill"),funText=$("fun-text");
-const FUN_MESSAGES=["\u0141adowanie zaawansowanego szyfrowania kwantowego\u2026","Mieszanie liter w losowej kolejno\u015bci\u2026","Budzenie szyfruj\u0105cego chomika\u2026","Przesuwanie bit\u00f3w w lewo i w prawo\u2026","Polerowanie kluczy szyfruj\u0105cych\u2026"];
+const FUN_MESSAGES=["Ładowanie zaawansowanego szyfrowania kwantowego…","Mieszanie liter w losowej kolejności…","Budzenie szyfrującego chomika…","Przesuwanie bitów w lewo i w prawo…","Polerowanie kluczy szyfrujących…","Karmienie wirników Enigmy kawą…","Przekonywanie liter, żeby zamieniły się miejscami…","Szukanie zgubionego klucza pod dywanem…","Negocjacje z zerami i jedynkami…","Smarowanie trybików szyfratora oliwą…","Budzenie kryptologa z drzemki…","Liczenie owiec w systemie binarnym…","Prostowanie krzywej spirali…","Odkurzanie tablicy Vigenère’a…","Przepraszanie liter za to, co się z nimi zaraz stanie…","Podgrzewanie tajnego atramentu…","Nakręcanie zegara szyfrującego…","Sprawdzanie, czy klucz pasuje do zamka…","Układanie krzyżówki z samych cyfr…","Tasowanie kart Enigmy od nowa…","Proszenie o cierpliwość — szyfrowanie lubi dramatyzować…","Odkurzanie starych tabliczek Cezara…","Łączenie kabli na wtyczkopanelu…","Upewnianie się, że nikt nie podgląda…","Finalne szlifowanie tajemnicy…"];
 let funBusy=false;
 funIcon.addEventListener("click",()=>{
   if(funBusy)return;funBusy=true;
