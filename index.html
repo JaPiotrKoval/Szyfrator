@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Szyfrator</title>
+<title>Enigmatyka</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#667085;--border:#d5d9e0;--accent:#4f46e5;--ok:#15803d;--err:#b91c1c;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -32,8 +32,10 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--accent)}
 button{background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
 button:hover{border-color:var(--accent)}
 button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
-#fun-icon{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:50;width:84px;height:84px;border-radius:50%;background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#fun-logo-wrap{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:6px;z-index:50;display:flex;align-items:center;gap:4px}
+#fun-icon{width:84px;height:84px;background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
 #fun-icon:hover{filter:brightness(1.15)}
+#site-logo{font-weight:800;font-size:1.5rem;letter-spacing:.01em;background:linear-gradient(135deg,var(--accent),#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .fun-spin{transform-origin:42px 42px;animation:fun-orbit-spin linear infinite}
 @keyframes fun-orbit-spin{to{transform:rotate(360deg)}}
 .fun-core{animation:fun-core-pulse 2.2s ease-in-out infinite}
@@ -52,6 +54,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
 </style>
 </head>
 <body>
+<div id="fun-logo-wrap">
 <button id="fun-icon" aria-label="Zabawna ikonka" title="Kliknij mnie">
   <svg viewBox="0 0 84 84" width="84" height="84">
     <defs>
@@ -67,6 +70,8 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <g transform="rotate(120 42 42)"><g class="fun-spin" style="animation-duration:10s"><ellipse cx="42" cy="42" rx="36" ry="14" fill="none" stroke="#60a5fa" stroke-width="2" opacity=".85"/><circle cx="78" cy="42" r="4" fill="#e0f0ff"/></g></g>
   </svg>
 </button>
+<span id="site-logo">Enigmatyka</span>
+</div>
 <div id="fun-overlay" hidden>
   <div class="fun-box">
     <div class="spinner"></div>
@@ -96,6 +101,7 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
     <a class="card" href="#binarny"><b>💻 Kod binarny</b><span>Zamiana tekstu na ciąg zer i jedynek (i z powrotem).</span></a>
     <a class="card" href="#wlasny"><b>🧮 Szyfr binarno-pozycyjny</b><span>Liczba jedynek w bajcie + ich pozycje, żeby dało się odszyfrować.</span></a>
     <a class="card" href="#roznicowy"><b>🔀 Szyfr różnicowy</b><span>Pierwsza litera to klucz, dalej same różnice między literami.</span></a>
+    <a class="card" href="#enigma"><b>🎛️ Enigma</b><span>Uproszczony symulator słynnej maszyny z wirnikami i wtyczkopanelem.</span></a>
   </div>
 </section>
 
@@ -369,11 +375,48 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
   <p class="hint">Obsługiwane są litery A–Z, inne znaki w słowie są pomijane. Słowa oddziela się znakiem „/”.</p>
 </section>
 
+<section id="v-enigma" hidden>
+  <a class="back" href="#">← Menu</a>
+  <h2>🎛️ Enigma</h2>
+  <p class="sub">Działający, uproszczony symulator słynnej niemieckiej maszyny szyfrującej z czasów II wojny światowej: 3 wirniki, stały reflektor B i wtyczkopanel. Enigma jest symetryczna — te same ustawienia szyfrują i odszyfrowują tekst.</p>
+  <div class="box">
+    <div class="row"><label>Wirniki (lewy, środkowy, prawy)</label></div>
+    <div style="display:flex;gap:8px">
+      <select id="e-left"><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option></select>
+      <select id="e-mid"><option>I</option><option selected>II</option><option>III</option><option>IV</option><option>V</option></select>
+      <select id="e-right"><option>I</option><option>II</option><option selected>III</option><option>IV</option><option>V</option></select>
+    </div>
+  </div>
+  <div class="box">
+    <div class="row"><label for="e-pos">Pozycja startowa (3 litery)</label></div>
+    <input type="text" id="e-pos" value="AAA" maxlength="3" autocomplete="off">
+  </div>
+  <div class="box">
+    <div class="row"><label for="e-ring">Ustawienie pierścieni (3 litery)</label></div>
+    <input type="text" id="e-ring" value="AAA" maxlength="3" autocomplete="off">
+  </div>
+  <div class="box">
+    <div class="row"><label for="e-plug">Wtyczkopanel (pary liter, opcjonalnie)</label></div>
+    <input type="text" id="e-plug" placeholder="np. AB CD EF" autocomplete="off">
+  </div>
+  <div class="btns"><button id="e-random" type="button">🎲 Losuj ustawienia</button></div>
+  <div class="st" id="e-st"></div>
+  <div class="box">
+    <div class="row"><label for="e-plain">Tekst jawny</label><button type="button" data-copy="e-plain">Kopiuj</button></div>
+    <textarea id="e-plain" placeholder="Wpisz tekst…"></textarea>
+  </div>
+  <div class="box">
+    <div class="row"><label for="e-cipher">Tekst zaszyfrowany</label><button type="button" data-copy="e-cipher">Kopiuj</button></div>
+    <textarea id="e-cipher" placeholder="Tu pojawi się wynik. Możesz też wkleić zaszyfrowany tekst, żeby go odczytać (z tymi samymi ustawieniami)."></textarea>
+  </div>
+  <p class="hint">Obsługiwane są litery A–Z (reszta zostaje bez zmian). Aby odszyfrować, trzeba ustawić dokładnie te same wirniki, pozycję startową, pierścienie i wtyczkopanel, co przy szyfrowaniu.</p>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const te=new TextEncoder(),td=new TextDecoder();
-const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny","wlasny","roznicowy"];
+const views=["menu","symetryczne","asymetryczne","haszowanie","gaderypoluki","polibiusz","morse","cezar","czcionka","ulamkowy","zegarowy","spirala","binarny","wlasny","roznicowy","enigma"];
 function route(){let h=location.hash.slice(1);if(!views.includes(h))h="menu";views.forEach(v=>$("v-"+v).hidden=v!==h);window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 
@@ -1001,6 +1044,95 @@ funIcon.addEventListener("click",()=>{
     funOverlay.hidden=true;
     funBusy=false;
   },3000);
+});
+
+/* ---------- Enigma ---------- */
+const ENIGMA_ROTORS={
+  I:{wiring:"EKMFLGDQVZNTOWYHXUSPAIBRCJ",notch:"Q"},
+  II:{wiring:"AJDKSIRUXBLHWTMCQGZNPYFVOE",notch:"E"},
+  III:{wiring:"BDFHJLCPRTXVZNYEIWGAKMUSQO",notch:"V"},
+  IV:{wiring:"ESOVPZJAYQUIRHXLNFTGKDCMWB",notch:"J"},
+  V:{wiring:"VZBRGITYUPSDNHLXAWMJQOFECK",notch:"Z"}
+};
+const ENIGMA_REFLECTOR_B="YRUHQSLDPXNGOKMIEBFZCWVJAT";
+function enigmaBuildInv(wiring){
+  const inv=new Array(26);
+  for(let i=0;i<26;i++)inv[wiring.charCodeAt(i)-65]=i;
+  return inv;
+}
+function enigmaParsePlug(str){
+  const letters=(str||"").toUpperCase().replace(/[^A-Z]/g,"");
+  if(letters.length%2!==0)return null;
+  const seen=new Set(),map={};
+  for(let i=0;i<letters.length;i+=2){
+    const a=letters[i],b=letters[i+1];
+    if(a===b||seen.has(a)||seen.has(b))return null;
+    seen.add(a);seen.add(b);map[a]=b;map[b]=a;
+  }
+  return map;
+}
+function enigmaStep(rotors){
+  const left=rotors[0],mid=rotors[1],right=rotors[2];
+  const midAtNotch=mid.pos===mid.notchPos,rightAtNotch=right.pos===right.notchPos;
+  if(midAtNotch){mid.pos=(mid.pos+1)%26;left.pos=(left.pos+1)%26;right.pos=(right.pos+1)%26}
+  else if(rightAtNotch){mid.pos=(mid.pos+1)%26;right.pos=(right.pos+1)%26}
+  else{right.pos=(right.pos+1)%26}
+}
+function enigmaRotorFwd(r,c){const s=(c+r.pos-r.ring+26)%26;const w=r.wiring.charCodeAt(s)-65;return(w-r.pos+r.ring+26)%26}
+function enigmaRotorBwd(r,c){const s=(c+r.pos-r.ring+26)%26;const w=r.inv[s];return(w-r.pos+r.ring+26)%26}
+function enigmaChar(ch,state){
+  let c=ch.charCodeAt(0)-65;
+  if(state.plug[ch])c=state.plug[ch].charCodeAt(0)-65;
+  enigmaStep(state.rotors);
+  for(let i=2;i>=0;i--)c=enigmaRotorFwd(state.rotors[i],c);
+  c=state.reflector.charCodeAt(c)-65;
+  for(let i=0;i<3;i++)c=enigmaRotorBwd(state.rotors[i],c);
+  let out=String.fromCharCode(65+c);
+  if(state.plug[out])out=state.plug[out];
+  return out;
+}
+function enigmaProcess(text,cfg){
+  const plug=enigmaParsePlug(cfg.plugStr);
+  if(plug===null)return{error:"Nieprawid\u0142owy wtyczkopanel: podaj parzyst\u0105 liczb\u0119 r\u00f3\u017cnych liter, np. AB CD EF."};
+  if(!/^[A-Za-z]{3}$/.test(cfg.posStr))return{error:"Pozycja startowa musi mie\u0107 dok\u0142adnie 3 litery, np. AAA."};
+  if(!/^[A-Za-z]{3}$/.test(cfg.ringStr))return{error:"Ustawienie pier\u015bcieni musi mie\u0107 dok\u0142adnie 3 litery, np. AAA."};
+  const posArr=cfg.posStr.toUpperCase().split("").map(ch=>ch.charCodeAt(0)-65);
+  const ringArr=cfg.ringStr.toUpperCase().split("").map(ch=>ch.charCodeAt(0)-65);
+  const rotors=cfg.order.map((key,i)=>{
+    const def=ENIGMA_ROTORS[key];
+    return{wiring:def.wiring,inv:enigmaBuildInv(def.wiring),notchPos:def.notch.charCodeAt(0)-65,pos:posArr[i],ring:ringArr[i]};
+  });
+  const state={rotors,reflector:ENIGMA_REFLECTOR_B,plug};
+  let out="";
+  for(const ch0 of text){
+    const ch=ch0.toUpperCase();
+    out+=/[A-Z]/.test(ch)?enigmaChar(ch,state):ch0;
+  }
+  return{text:out};
+}
+const eLeft=$("e-left"),eMid=$("e-mid"),eRight=$("e-right"),ePos=$("e-pos"),eRing=$("e-ring"),ePlug=$("e-plug"),eSt=$("e-st"),ePlain=$("e-plain"),eCipher=$("e-cipher");
+let eMode="enc",eTimer=null;
+function eRun(){
+  const cfg={order:[eLeft.value,eMid.value,eRight.value],posStr:ePos.value,ringStr:eRing.value,plugStr:ePlug.value};
+  if(eMode==="enc"){
+    const r=enigmaProcess(ePlain.value,cfg);
+    if(r.error){say(eSt,r.error,"err")}else{eCipher.value=r.text;say(eSt,"")}
+  }else{
+    const r=enigmaProcess(eCipher.value,cfg);
+    if(r.error){say(eSt,r.error,"err")}else{ePlain.value=r.text;say(eSt,"")}
+  }
+}
+const eLater=()=>{clearTimeout(eTimer);eTimer=setTimeout(eRun,200)};
+[eLeft,eMid,eRight,ePos,eRing,ePlug].forEach(el=>{el.addEventListener("input",eLater);el.addEventListener("change",eLater)});
+ePlain.addEventListener("input",()=>{eMode="enc";eLater()});
+eCipher.addEventListener("input",()=>{eMode="dec";eLater()});
+$("e-random").addEventListener("click",()=>{
+  const opts=["I","II","III","IV","V"];
+  const pick=()=>opts[Math.floor(Math.random()*opts.length)];
+  eLeft.value=pick();eMid.value=pick();eRight.value=pick();
+  const randLetters=()=>Array.from({length:3},()=>LETTERS[Math.floor(Math.random()*26)]).join("");
+  ePos.value=randLetters();eRing.value=randLetters();
+  eMode="enc";eRun();
 });
 </script>
 </body>
