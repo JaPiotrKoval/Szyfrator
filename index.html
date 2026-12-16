@@ -32,6 +32,18 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--accent)}
 button{background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
 button:hover{border-color:var(--accent)}
 button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+#fun-icon{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:50;width:84px;height:84px;border-radius:50%;background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#fun-icon:hover{filter:brightness(1.15)}
+.fun-spin{transform-origin:42px 42px;animation:fun-orbit-spin linear infinite}
+@keyframes fun-orbit-spin{to{transform:rotate(360deg)}}
+.fun-core{animation:fun-core-pulse 2.2s ease-in-out infinite}
+@keyframes fun-core-pulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+#fun-overlay{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center}
+.fun-box{text-align:center;max-width:280px;padding:0 20px}
+.spinner{width:48px;height:48px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 18px;animation:fun-spin .8s linear infinite}
+.fun-bar{width:220px;height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:0 auto 14px}
+.fun-bar-fill{height:100%;width:0%;background:var(--accent);transition:width 3s linear}
+#fun-text{color:var(--muted);font-size:.9rem;margin:0}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .opt{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:center}
 .st{min-height:1.5em;font-size:.9rem;color:var(--muted)}
@@ -40,6 +52,28 @@ button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
 </style>
 </head>
 <body>
+<button id="fun-icon" aria-label="Zabawna ikonka" title="Kliknij mnie">
+  <svg viewBox="0 0 84 84" width="84" height="84">
+    <defs>
+      <radialGradient id="fun-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#bfdcff"/>
+        <stop offset="45%" stop-color="#3b82f6"/>
+        <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle class="fun-core" cx="42" cy="42" r="16" fill="url(#fun-glow)" style="transform-origin:42px 42px"/>
+    <g transform="rotate(0 42 42)"><g class="fun-spin" style="animation-duration:6s"><ellipse cx="42" cy="42" rx="36" ry="14" fill="none" stroke="#60a5fa" stroke-width="2" opacity=".85"/><circle cx="78" cy="42" r="4" fill="#e0f0ff"/></g></g>
+    <g transform="rotate(60 42 42)"><g class="fun-spin" style="animation-duration:8s;animation-direction:reverse"><ellipse cx="42" cy="42" rx="36" ry="14" fill="none" stroke="#60a5fa" stroke-width="2" opacity=".85"/><circle cx="78" cy="42" r="4" fill="#e0f0ff"/></g></g>
+    <g transform="rotate(120 42 42)"><g class="fun-spin" style="animation-duration:10s"><ellipse cx="42" cy="42" rx="36" ry="14" fill="none" stroke="#60a5fa" stroke-width="2" opacity=".85"/><circle cx="78" cy="42" r="4" fill="#e0f0ff"/></g></g>
+  </svg>
+</button>
+<div id="fun-overlay" hidden>
+  <div class="fun-box">
+    <div class="spinner"></div>
+    <div class="fun-bar"><div class="fun-bar-fill" id="fun-bar-fill"></div></div>
+    <p id="fun-text"></p>
+  </div>
+</div>
 <main>
 
 <section id="v-menu">
@@ -951,6 +985,22 @@ $("dl-page").addEventListener("click",async()=>{
   }catch(e){
     st.textContent="Nie uda\u0142o si\u0119 pobra\u0107 pliku (wersja beta).";st.className="st err";
   }
+});
+
+/* ---------- Zabawna ikonka ---------- */
+const funIcon=$("fun-icon"),funOverlay=$("fun-overlay"),funFill=$("fun-bar-fill"),funText=$("fun-text");
+const FUN_MESSAGES=["\u0141adowanie zaawansowanego szyfrowania kwantowego\u2026","Mieszanie liter w losowej kolejno\u015bci\u2026","Budzenie szyfruj\u0105cego chomika\u2026","Przesuwanie bit\u00f3w w lewo i w prawo\u2026","Polerowanie kluczy szyfruj\u0105cych\u2026"];
+let funBusy=false;
+funIcon.addEventListener("click",()=>{
+  if(funBusy)return;funBusy=true;
+  funText.textContent=FUN_MESSAGES[Math.floor(Math.random()*FUN_MESSAGES.length)];
+  funFill.style.transition="none";funFill.style.width="0%";
+  funOverlay.hidden=false;
+  requestAnimationFrame(()=>{requestAnimationFrame(()=>{funFill.style.transition="width 3s linear";funFill.style.width="100%"})});
+  setTimeout(()=>{
+    funOverlay.hidden=true;
+    funBusy=false;
+  },3000);
 });
 </script>
 </body>
